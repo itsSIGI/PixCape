@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PixCape (披风指针) — Cross-Platform Dynamic Mouse Cursor Suite & Theme Pack Generator
+PixCape — Cross-Platform Dynamic Mouse Cursor Suite & Theme Pack Generator
 Built-in Starter Pack (`ai_icons`):
 - 22 AI Products (14 Official/Community Character Mascots + 8 Pure 2026 Latest Brand Kinetic Symbols)
 - 17 OS/Ambient Cursor Roles × 4 Frames = 1,496 handcrafted 32×32 (1x) & 64×64 (2x Retina) frames
@@ -1989,7 +1989,7 @@ def render_master_all20_overview(all_frames: dict[str, dict[str, list[Image.Imag
     f_small = load_cjk_font(13, bold=False)
     f_mono = load_mono_font(12, bold=False)
 
-    dr.text((60, 42), "PixCape (披风指针) · AI & Agents 首发主题包（22 款跨平台动态指针全家福）", font=f_title, fill=hx("#F8FAFC"))
+    dr.text((60, 42), "PixCape · AI & Agents 首发主题包（22 款跨平台动态指针全家福）", font=f_title, fill=hx("#F8FAFC"))
     dr.text(
         (60, 98),
         "双系列主题库：14 款萌宠与拟人角色（千问卡皮巴拉、海螺贝壳、智谱气泡眼、腾讯元宝等）+ 8 款极简品牌几何主标（千问紫晶主标、MiniMax 声波、四色 Gemini、黑白 ChatGPT、Grok Build）",
@@ -2261,7 +2261,7 @@ def render_animated_all20_gif(all_frames: dict[str, dict[str, list[Image.Image]]
         fi = step % 4
         board = Image.new("RGBA", (W, H), hx("#0C0F16"))
         dr = ImageDraw.Draw(board)
-        dr.text((30, 22), "PixCape (披风指针) · 首发 AI & Agents 主题包（22 款吉祥物与品牌几何符号实时预览）", font=f_title, fill=hx("#F8FAFC"))
+        dr.text((30, 22), "PixCape · 首发 AI & Agents 主题包（22 款吉祥物与品牌几何符号实时预览）", font=f_title, fill=hx("#F8FAFC"))
 
         for mi, m in enumerate(MASCOTS):
             c = mi % cols_n
@@ -2310,7 +2310,7 @@ def main():
         },
         {
             "id": "custom_local",
-            "name": "我的自定义披风",
+            "name": "我的自定义主题",
             "en": "My Custom Capes",
             "status": "custom",
             "desc": "本地导入透明 PNG 并自动生成双层反差描边与热点校准的自定义指针包",

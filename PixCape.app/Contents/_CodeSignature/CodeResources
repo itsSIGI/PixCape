@@ -10,7 +10,7 @@
 		</data>
 		<key>Resources/index.html</key>
 		<data>
-		KrQ/ZbYnO477eQYQgy0jl9HkN2I=
+		RqquIryl97pTCENCyCIQ/7qwBe8=
 		</data>
 		<key>Resources/sprites/chatgpt/click_strip_1x.png</key>
 		<data>
@@ -2174,7 +2174,7 @@
 		</data>
 		<key>Resources/sprites/manifest.json</key>
 		<data>
-		tCjVi5E6IUgv23f1m46oc8L2Nhg=
+		ZyXPtZSV8fsXQDk6l1qWDgKVGck=
 		</data>
 		<key>Resources/sprites/minimax/click_strip_1x.png</key>
 		<data>
@@ -3199,10 +3199,10 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			/AgVLjVGywTZqSFEbxxpj3zEfRY=
+			2+6Wm6SsqDUoWygfrdLa45lpIew=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"fc08152e3546cb04d9a921446f1c698f7cc47d16"</string>
+			<string>cdhash H"dbee969ba4aca835285b281fadd2dae3996921ec"</string>
 		</dict>
 		<key>Resources/AppIcon.icns</key>
 		<dict>
@@ -3215,7 +3215,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			MwBl34625gRiI/CB9N2MZZYam+BptLwP8L61P08ZDNw=
+			juu5UkuStZUlLySoNf8hD+hn1FItX59bxPWI4dJSJII=
 			</data>
 		</dict>
 		<key>Resources/sprites/chatgpt/click_strip_1x.png</key>
@@ -7002,7 +7002,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			aXRtN52DnS3RZP/V0QjAvpJtylHe4siiLLuyAYOXYf8=
+			ANk6TCIR18xVnUSDk3EV7m3faaPzpOlSuxFzum6Ls+w=
 			</data>
 		</dict>
 		<key>Resources/sprites/minimax/click_strip_1x.png</key>

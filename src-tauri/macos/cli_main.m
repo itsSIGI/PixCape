@@ -31,7 +31,7 @@ int main(int argc, const char * argv[]) {
         NSString *stateDir = default_state_dir();
         NSString *spritesDir = resolve_sprites_dir(argv[0]);
         if (argc < 2) {
-            printf("PixCape (披风指针) macOS Native CLI\n");
+            printf("PixCape macOS Native CLI\n");
             printf("Usage:\n");
             printf("  pixcape-cli apply <theme_id> [pt_size=40]\n");
             printf("  pixcape-cli restore\n");

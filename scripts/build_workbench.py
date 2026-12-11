@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-Builds the redesigned PixCape (披风指针) Interactive Desktop Playground & Native Switcher UI:
+Builds the redesigned PixCape Interactive Desktop Playground & Native Switcher UI:
 - index.html (GitHub Pages Live Interactive Desktop Showcase)
 - ui-dist/index.html (Tauri v2 Frontend Dist)
-- PixCape-披风指针主题中心.html (Local Chinese alias)
 
 Self-contained compiler: reads directly from `sprites/manifest.json` and `sprites/<id>/*_strip_2x.png`.
 """
@@ -58,7 +57,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PixCape 披风指针 · 跨平台动态鼠标指针游乐场与像素工坊</title>
+  <title>PixCape · 跨平台动态鼠标指针游乐场与像素工坊</title>
   <style>
     :root {
       color-scheme: light;
@@ -1285,7 +1284,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </span>
           <div>
             <h1 class="brand-name">PixCape</h1>
-            <span class="brand-sub" id="runtimeBadge">披风指针 · 在线游乐场</span>
+            <span class="brand-sub" id="runtimeBadge">桌面交互游乐场</span>
           </div>
         </div>
 
@@ -1925,7 +1924,7 @@ cd PixCape && open ./PixCape.app
         const activeM = mascots.find(m => m.id === state.appliedTheme);
         badge.textContent = activeM ? `系统已生效: ${activeM.name}` : "客户端就绪 · 原厂默认指针";
       } else {
-        badge.textContent = "披风指针 · 桌面交互游乐场";
+        badge.textContent = "桌面交互游乐场";
       }
       renderThemeGrid();
     }
@@ -1937,7 +1936,7 @@ cd PixCape && open ./PixCape.app
       const options = [
         { key: "all", title: `全部已装主题包 (${mascots.length})`, desc: "浏览当前已安装的官方与自定义指针主题", action: "filter" },
         { key: "ai_icons", title: `AI & Agents 首发包 (${aiCount})`, desc: "14 款官方萌宠 IP + 8 款 2026 极简品牌几何动态符号", action: "filter" },
-        { key: "custom_local", title: `我的自定义披风 (${customCount})`, desc: "本地通过像素工坊导入校准的个人专属主题", action: customCount > 0 ? "filter" : "workshop" },
+        { key: "custom_local", title: `我的自定义主题 (${customCount})`, desc: "本地通过像素工坊导入校准的个人专属主题", action: customCount > 0 ? "filter" : "workshop" },
         ...packs.filter(p => p.status === "slot").map(p => ({
           key: p.id,
           title: `+ ${p.name} (扩展主题槽)`,
@@ -2706,7 +2705,7 @@ cd PixCape && open ./PixCape.app
           group: "coding",
           kind: "自定义导入",
           name: raw,
-          cn_name: "自定义披风",
+          cn_name: "自定义主题",
           product: "PixCape Workshop",
           accent: "#6366F1",
           ui_light_accent: "#4F46E5",
@@ -2868,7 +2867,6 @@ def main():
     data_js = build_cursor_pack_data_js()
     final_html = HTML_TEMPLATE.replace("__CURSOR_PACK_DATA__", data_js)
     (ROOT_DIR / "index.html").write_text(final_html, encoding="utf-8")
-    (ROOT_DIR / "PixCape-披风指针主题中心.html").write_text(final_html, encoding="utf-8")
     ui_dist = ROOT_DIR / "ui-dist"
     ui_dist.mkdir(parents=True, exist_ok=True)
     (ui_dist / "index.html").write_text(final_html, encoding="utf-8")

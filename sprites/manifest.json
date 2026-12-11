@@ -19,7 +19,7 @@
     },
     {
       "id": "custom_local",
-      "name": "我的自定义披风",
+      "name": "我的自定义主题",
       "en": "My Custom Capes",
       "status": "custom",
       "desc": "本地导入透明 PNG 并自动生成双层反差描边与热点校准的自定义指针包"

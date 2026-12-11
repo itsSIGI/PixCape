@@ -98,7 +98,7 @@ static NSString *pc_ensure_state_dir(void) {
     }
 
     NSMenu *menu = [[NSMenu alloc] initWithTitle:@"PixCape"];
-    [menu addItemWithTitle:@"打开 PixCape 披风指针主题中心" action:@selector(showWindowAction:) keyEquivalent:@""];
+    [menu addItemWithTitle:@"打开 PixCape 主题中心" action:@selector(showWindowAction:) keyEquivalent:@""];
     [menu addItemWithTitle:@"恢复 macOS 原厂默认指针" action:@selector(restoreAction:) keyEquivalent:@"r"];
     [menu addItem:[NSMenuItem separatorItem]];
 
@@ -138,7 +138,7 @@ static NSString *pc_ensure_state_dir(void) {
     NSRect frame = NSMakeRect(0, 0, 1360, 860);
     NSUInteger style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
     self.window = [[NSWindow alloc] initWithContentRect:frame styleMask:style backing:NSBackingStoreBuffered defer:NO];
-    self.window.title = @"PixCape 披风指针 — 跨平台动态鼠标指针主题中心";
+    self.window.title = @"PixCape";
     self.window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
     self.window.delegate = self;
     [self.window center];
