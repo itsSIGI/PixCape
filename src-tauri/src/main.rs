@@ -48,13 +48,14 @@ fn read_saved_state() -> (Option<String>, f64) {
 
 fn resolve_resource_dir(app: &AppHandle, folder: &str) -> PathBuf {
     if let Ok(res) = app.path().resource_dir() {
-        let candidate = res.join(folder);
-        if candidate.exists() {
-            return candidate;
-        }
-        let up_candidate = res.join("..").join(folder);
-        if up_candidate.exists() {
-            return up_candidate;
+        for candidate in [
+            res.join("_up_").join(folder),
+            res.join(folder),
+            res.join("..").join(folder),
+        ] {
+            if candidate.exists() {
+                return candidate;
+            }
         }
     }
     PathBuf::from("..").join(folder)
@@ -420,7 +421,7 @@ fn main() {
                 &[&open_i, &restore_i, &sep1, &clawd_i, &codex_i, &qwen_i, &gemini_i, &sep2, &quit_i],
             )?;
 
-            let _tray = TrayIconBuilder::new()
+            let mut tray_builder = TrayIconBuilder::new()
                 .menu(&menu)
                 .on_menu_event(|app, event| {
                     let id = event.id.as_ref();
@@ -437,8 +438,11 @@ fn main() {
                     } else if id == "quit" {
                         app.exit(0);
                     }
-                })
-                .build(app)?;
+                });
+            if let Some(icon) = app.default_window_icon() {
+                tray_builder = tray_builder.icon(icon.clone());
+            }
+            let _tray = tray_builder.build(app)?;
 
             Ok(())
         })

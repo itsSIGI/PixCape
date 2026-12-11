@@ -2,7 +2,7 @@
 
 [简体中文](./README.md) | English
 
-**PixCape** (`Pix` + `Cape`) is an open-source, cross-platform dynamic mouse cursor theme manager and pixel cursor workshop. Built on a **universal multi-pack cursor platform architecture**, PixCape ships with the **`AI & Agents Starter Pack`** (`22` iconic AI mascots and verified late-2026 minimalist kinetic brand symbols, `1,496` frames total) while supporting custom PNG imports and future theme packs across gaming, anime, retro OS, and pixel pets.
+**PixCape** is an open-source, cross-platform dynamic mouse cursor theme manager and pixel cursor workshop. Built on a **universal multi-pack cursor platform architecture**, PixCape ships with the **`AI & Agents Starter Pack`** (`22` iconic AI mascots and verified late-2026 minimalist kinetic brand symbols, `1,496` frames total) while supporting custom PNG imports and future theme packs across gaming, anime, retro OS, and pixel pets.
 
 Every frame is handcrafted on a native `32x32` pixel grid with `64x64` Retina exports and a dual-contrast outline (`1px` deep ink `#12151C` + `1px` bright white halo `#FFFFFF`) for crisp visibility across dark terminals and white documents.
 

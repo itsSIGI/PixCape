@@ -16,7 +16,9 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
-            args: "--target universal-apple-darwin"
+            args: "--target aarch64-apple-darwin"
+          - platform: macos-latest
+            args: "--target x86_64-apple-darwin"
           - platform: ubuntu-22.04
             args: ""
           - platform: windows-latest
@@ -26,36 +28,46 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Python & Regenerate Sprites
+      - name: Setup Node (required by tauri-action)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python & Refresh Cursor Assets
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Build Cursor Theme Packs & Frontend UI
+      - name: Build Cursor Packages & UI Dist
         run: |
           pip install Pillow
-          python scripts/generate_cursor_pack.py
           python scripts/build_os_packages.py
           python scripts/build_workbench.py
 
-      - name: Install Linux WebKitGTK dependencies
+      - name: Install Linux WebKitGTK & Tray dependencies
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev libssl-dev xdg-utils
 
       - name: Setup Rust Stable
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          projectPath: "./src-tauri"
           tagName: v__VERSION__
-          releaseName: "PixCape Desktop v__VERSION__"
-          releaseBody: "Universal Cross-Platform Dynamic Mouse Cursor Manager & Pixel Workshop for macOS (.dmg), Windows (.msi/.exe), and Linux (.AppImage/.deb)."
-          releaseDraft: true
+          releaseName: "PixCape v__VERSION__"
+          releaseBody: "Cross-platform dynamic mouse cursor switcher & pixel workshop for macOS (.dmg), Windows (.msi / .exe), and Linux (.AppImage / .deb)."
+          releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
