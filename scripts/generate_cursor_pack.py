@@ -2380,7 +2380,7 @@ def main():
 
     manifest = {
         "name": "PixCape — Universal Cross-Platform Dynamic Cursor Platform",
-        "version": "2.0.0",
+        "version": "0.1.0",
         "nativeGrid": [32, 32],
         "retinaGrid": [64, 64],
         "packs": packs,
