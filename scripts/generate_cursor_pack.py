@@ -12,8 +12,12 @@ import base64
 import io
 import json
 import math
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from trendy_pixel_pack import downsample_64_to_32, render_trendy_64
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SPRITE_DIR = ROOT_DIR / "sprites"
@@ -75,6 +79,9 @@ GROUPS = [
     {"id": "domestic_ip", "title": "C · 国产大模型萌宠与拟人 IP", "en": "Domestic AI Mascots & Personas"},
     {"id": "frontier_vi", "title": "D · 国际旗舰 2026 极简品牌符号", "en": "Global Frontier 2026 Brand Symbols"},
     {"id": "modern_vi", "title": "E · 国产与搜索极简品牌几何标", "en": "Minimalist Geometric Brand Marks"},
+    {"id": "chiikawa_family", "title": "F · 吉伊卡哇家族 · 八小只全员", "en": "Chiikawa Family · Complete 8-Character Cast"},
+    {"id": "lipu_family", "title": "G · 暹罗厘普家族 · 四荤一素全员", "en": "Siamese Lipu Family · Complete 5-Character Cast"},
+    {"id": "meme_pop", "title": "H · 热门萌宠 · 打工人嘴替与潮玩顶流", "en": "Viral Cute Pets, Office Memes & Designer Toys"},
 ]
 
 MASCOTS = [
@@ -416,6 +423,352 @@ MASCOTS = [
         "tagline": "纯粹 #20B8CD 青碧八角立体折页星盘（无虚构五官），等待态书页扇面翻阅并闪烁引用角标。",
         "short_desc": "#20B8CD 纯粹八角立体折页，翻页检索闪角标",
         "traits": ["纯粹几何折页", "扇面翻页检索", "引用信标脉冲", "收拢折页待机"],
+    },
+
+    # Group F: Chiikawa Family Complete 8-Character Golden Cast (`chiikawa_family` · 8 items · Native 64x64 Pixel Art)
+    {
+        "id": "chiikawa",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Chiikawa",
+        "cn_name": "吉伊",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#F472B6",
+        "ui_light_accent": "#DB2777",
+        "palette": ["#FFFFFF", "#F48FB1", "#F472B6", "#38BDF8", "#2B211E"],
+        "tagline": "1.4 头身顺滑圆糯米团比例吉伊，手持粉色宽叉 Y 字讨伐棒导向，悬停竖直双叉棒点按，点击挤眼飙泪花，繁忙卖力挥棒除草。",
+        "short_desc": "1.4 头身糯米团子吉伊 + 粉色 Y 字讨伐棒，悬停竖棒点按",
+        "traits": ["粉色宽叉讨伐棒", "1.4头身糯米团", "挤眼泪花脉冲", "卖力挥棒除草"],
+    },
+    {
+        "id": "hachiware",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Hachiware",
+        "cn_name": "小八",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#6CA6D9",
+        "ui_light_accent": "#2563EB",
+        "palette": ["#6CA6D9", "#FFFFFF", "#93C5FD", "#F48FB1", "#2B211E"],
+        "tagline": "头顶连通天蓝宽猫耳与圆拱八字分缝刘海小八，开口小粉舌猫笑，手持蓝色讨伐棒点按，悬停纯白粉垫猫爪轻拍，繁忙弹唱音符。",
+        "short_desc": "头顶连通蓝猫耳八字刘海小八，悬停白猫爪，繁忙音符弹唱",
+        "traits": ["圆拱八字蓝刘海", "蓝色宽叉讨伐棒", "粉垫白猫爪悬停", "音符弹唱循环"],
+    },
+    {
+        "id": "usagi",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Usagi",
+        "cn_name": "乌萨奇",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#EAB308",
+        "ui_light_accent": "#CA8A04",
+        "palette": ["#FDF0C4", "#F3C77E", "#F48FB1", "#FFFFFF", "#2B211E"],
+        "tagline": "浅香草奶白 1.4 头身配窄距修长竖兔耳与酒窝坏笑乌萨奇，悬停竖橙黄圆头讨伐棍冒金星，繁忙高频狂飙转圈，休眠抱大海苔饭团。",
+        "short_desc": "浅香草奶白修长竖耳乌萨奇，悬停圆头讨伐棍，休眠抱大饭团",
+        "traits": ["窄距修长竖兔耳", "悬停圆头讨伐棍", "高频狂飙转圈", "抱大海苔饭团睡"],
+    },
+    {
+        "id": "momonga",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Momonga",
+        "cn_name": "飞鼠小桃",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#8FB2D9",
+        "ui_light_accent": "#4B76A8",
+        "palette": ["#FFFFFF", "#A8CBEB", "#76A3CE", "#FCA5B8", "#231D1E"],
+        "tagline": "两眼间浅蓝毛斑、内蓝折线圆耳、双侧炸毛腮帮与双眼皮水汪汪大圆眼配背后蓬松锯齿大蓝尾，点击抬手装可爱讨夸，悬停举饱满粉水蜜桃。",
+        "short_desc": "眼间浅蓝毛斑与蓬松大蓝尾飞鼠小桃，抬手装可爱，悬停粉水蜜桃",
+        "traits": ["两眼间浅蓝毛斑", "双眼皮心机大眼", "蓬松锯齿大蓝尾", "悬停饱满水蜜桃"],
+    },
+    {
+        "id": "kurimanju",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Kurimanju",
+        "cn_name": "栗子馒头",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#8A5A3B",
+        "ui_light_accent": "#6E4328",
+        "palette": ["#7D5438", "#F5E2BA", "#F59E0B", "#F497A9", "#231D1E"],
+        "tagline": "深棕烤栗子圆弧顶盖配奶黄小圆脸与耳缝迷你小圆耳的硬汉前辈，悬停端起泡沫冰镇生啤杯，点击与繁忙挤眼发出「哈啊」舒爽感叹。",
+        "short_desc": "烤栗子深棕圆顶硬汉前辈，悬停端泡沫生啤杯，按下挤眼哈啊",
+        "traits": ["烤栗子深棕圆顶", "悬停泡沫生啤杯", "挤眼微醺哈啊脸", "沉稳硬汉小圆耳"],
+    },
+    {
+        "id": "rakko",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Rakko",
+        "cn_name": "海獭勇者",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#C89B6E",
+        "ui_light_accent": "#94683E",
+        "palette": ["#EFE0C4", "#F8FAFC", "#475569", "#D97706", "#FB7185"],
+        "tagline": "讨伐榜第一海獭师父，燕麦奶棕毛色配额头十字星疤、白色勇者披风与背后佩剑柄，悬停竖金色勇者圣剑，繁忙偷吃草莓奶油芭菲冒爱心。",
+        "short_desc": "额头十字疤披风海獭师父，悬停竖勇者圣剑，繁忙吃草莓芭菲",
+        "traits": ["额头十字勇者疤", "白披风背负佩剑", "悬停金色勇者剑", "反差萌草莓芭菲"],
+    },
+    {
+        "id": "shisa",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Shisa",
+        "cn_name": "狮萨",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#D98245",
+        "ui_light_accent": "#B45E24",
+        "palette": ["#F8E8B8", "#D98245", "#A85B28", "#FDE047", "#EF4444"],
+        "tagline": "冲绳风狮爷拉面学徒狮萨，奶黄圆脸两侧环绕橘棕卷曲鬃毛并配标志性粗浓橘棕大眉，悬停竹筷挑起「郎」字黄碗热拉面。",
+        "short_desc": "橘棕卷曲鬃毛与粗浓大眉风狮爷，悬停竹筷挑起郎拉面",
+        "traits": ["橘棕卷曲狮鬃毛", "粗浓上扬风狮眉", "悬停竹筷挑拉面", "元气礼貌打工魂"],
+    },
+    {
+        "id": "furuhonya",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "chiikawa_family",
+        "kind": "吉伊卡哇八小只",
+        "name": "Furuhonya",
+        "cn_name": "古本屋",
+        "product": "吉伊卡哇 (Chiikawa)",
+        "accent": "#F07D92",
+        "ui_light_accent": "#C94A63",
+        "palette": ["#FBEAE7", "#F07D92", "#4ADE80", "#F43F5E", "#231D1E"],
+        "tagline": "温柔害羞的古书店店主小螃蟹，暖白粉团子脸头戴飞鼠送的珊瑚粉双钳螃蟹发箍，悬停展开夹红书签的翠绿《古本》书卷。",
+        "short_desc": "头戴珊瑚粉双钳螃蟹发箍的古本屋，悬停展开红书签古书卷",
+        "traits": ["珊瑚粉双蟹钳箍", "温柔暖粉糯米脸", "悬停红书签古书", "安静包容治愈笑"],
+    },
+
+    # Group G: Siamese Lipu Family Complete 5-Character "四荤一素" Cast (`lipu_family` · 5 items · Native 64x64 Pixel Art)
+    {
+        "id": "lipu",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "lipu_family",
+        "kind": "暹罗厘普家族",
+        "name": "Siamese Lipu",
+        "cn_name": "暹罗厘普",
+        "product": "暹罗厘普家族",
+        "accent": "#F97316",
+        "ui_light_accent": "#C2410C",
+        "palette": ["#EFE3D3", "#463D38", "#FF7A1A", "#4ADE80", "#FFFFFF"],
+        "tagline": "米白梯形猫头配高耸炭黑尖耳与中央挖煤黑脸硕大白眼珠斜眉暹罗猫厘普，悬停由黑眼圈胡萝卜张田中直立探头点按，繁忙双人蹦迪。",
+        "short_desc": "挖煤黑脸大白眼暹罗厘普 + 胡萝卜张田中悬停与同屏蹦迪",
+        "traits": ["挖煤黑脸大白眼", "悬停张田中探头", "炭黑暹罗尖耳爪", "双人高频震动舞"],
+    },
+    {
+        "id": "duodong",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "lipu_family",
+        "kind": "暹罗厘普家族",
+        "name": "Beagle Duodong",
+        "cn_name": "比格多栋",
+        "product": "暹罗厘普家族",
+        "accent": "#D2965A",
+        "ui_light_accent": "#9C642E",
+        "palette": ["#D2965A", "#C7894E", "#FFFFFF", "#181512", "#38BDF8"],
+        "tagline": "厘普家族邪恶坏小狗比格多栋，暖棕宽肩大垂耳配半圆白鼻梁、半圆下眶斜切上睑与右上斜瞥黑眼仁坏笑，悬停竖卡通大肉骨头。",
+        "short_desc": "宽肩大垂耳配右上斜瞥坏笑比格多栋，悬停竖卡通大肉骨头",
+        "traits": ["右上斜瞥坏笑眼", "宽肩暖棕大垂耳", "悬停卡通肉骨头", "比格甩耳狂飙"],
+    },
+    {
+        "id": "xiuzhen",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "lipu_family",
+        "kind": "暹罗厘普家族",
+        "name": "Rabbit Xiuzhen",
+        "cn_name": "兔子秀珍",
+        "product": "暹罗厘普家族",
+        "accent": "#EC7399",
+        "ui_light_accent": "#C23B68",
+        "palette": ["#F2B6C6", "#EC7399", "#FCE4EC", "#F28526", "#171315"],
+        "tagline": "外热内冷「粉切黑」粉色长耳兔秀珍，硕大纯黑双高光圆眼配外翘眼睫毛与鼓腮双圆吻部圈，胡萝卜尖导向，悬停举粉切黑尖刺爱心锤。",
+        "short_desc": "粉切黑大黑眼长睫毛鼓腮粉兔秀珍，悬停举尖刺爱心魔法锤",
+        "traits": ["外翘睫毛大黑眼", "双圆鼓腮兔子嘴", "悬停粉切黑心锤", "反差萌胡萝卜标"],
+    },
+    {
+        "id": "tianzhong",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "lipu_family",
+        "kind": "暹罗厘普家族",
+        "name": "Zhang Tianzhong",
+        "cn_name": "胡萝卜张田中",
+        "product": "暹罗厘普家族",
+        "accent": "#EE7B30",
+        "ui_light_accent": "#C25514",
+        "palette": ["#EE7B30", "#76B833", "#B85318", "#E2E8F0", "#181512"],
+        "tagline": "家族唯一素菜担当「厌世社畜胡萝卜」张田中独立出道，平顶三簇绿叶配纤细火柴棍黑手脚与黑眼圈死鱼眼，悬停端续命冰美式，休眠灵魂出窍。",
+        "short_desc": "火柴棍手脚厌世胡萝卜张田中，悬停续命冰美式，休眠灵魂出窍",
+        "traits": ["纤细火柴棍手脚", "黑眼圈厌世眯眼", "悬停续命冰美式", "躺平灵魂出窍睡"],
+    },
+    {
+        "id": "xiaohe",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "lipu_family",
+        "kind": "暹罗厘普家族",
+        "name": "Pelican Xiaohe",
+        "cn_name": "鹈鹕小河",
+        "product": "暹罗厘普家族",
+        "accent": "#F5C76B",
+        "ui_light_accent": "#C28822",
+        "palette": ["#FFFFFF", "#F5C76B", "#D99B38", "#38BDF8", "#F472B6"],
+        "tagline": "没有心眼子的快乐笨蛋大嘴鹈鹕小河，纯白鹅身配超长金黄大扁嘴与深喉囊，悬停追逐天蓝小鱼，点击与繁忙张开巨嘴把大粉心一口吞下。",
+        "short_desc": "超大金黄喉囊大嘴鹈鹕小河，悬停追小蓝鱼，按下巨嘴吞粉心",
+        "traits": ["超大金黄鹈鹕嘴", "巨嘴一口吞粉心", "悬停追逐小蓝鱼", "零内耗呆萌侧颜"],
+    },
+
+    # Group H: Viral Cute Pets, Office Memes & Designer Toys (`meme_pop` · 7 items · Native 64x64 Pixel Art)
+    {
+        "id": "lulu_capy",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "meme_pop",
+        "kind": "治愈萌宠 IP",
+        "name": "Capybara Lulu",
+        "cn_name": "水豚噜噜",
+        "product": "水豚噜噜",
+        "accent": "#F08C35",
+        "ui_light_accent": "#C25E14",
+        "palette": ["#FAD355", "#F08C35", "#FF7A1A", "#B87A44", "#FFFFFF"],
+        "tagline": "明亮奶黄头身配头顶饱满蜜橘、宽大橙黄大吻部、单颗小白侧牙与棕色小短裤的水豚噜噜，悬停翠叶小蜜橘尖点按，繁忙泡温泉，休眠冒鼻涕泡。",
+        "short_desc": "奶黄头身顶蜜橘 + 宽大橙黄吻部与棕短裤，温泉鼻涕泡",
+        "traits": ["头顶饱满小蜜橘", "宽大橙黄大吻部", "悬停翠叶小蜜橘", "棕短裤泡温泉睡"],
+    },
+    {
+        "id": "loopy",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "meme_pop",
+        "kind": "顶流女明星 IP",
+        "name": "Zanmang Loopy",
+        "cn_name": "赞萌露比",
+        "product": "Loopy",
+        "accent": "#EC4899",
+        "ui_light_accent": "#DB2777",
+        "palette": ["#F4B2C4", "#5C1E33", "#FAD6E0", "#FFFFFF", "#F43F5E"],
+        "tagline": "柔雾浅粉饱满梨形下腮配头顶纤细单根呆毛、宽距极小豆豆眼、中央硕大深紫红椭圆鼻与单颗小白门牙，悬停挥舞女明星爱心仙女棒。",
+        "short_desc": "柔粉梨形腮配纤细呆毛、大紫红鼻与单颗白牙，挥爱心棒",
+        "traits": ["纤细单根小呆毛", "小豆眼配大紫鼻", "单颗方形白门牙", "悬停爱心仙女棒"],
+    },
+    {
+        "id": "butterbear",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "meme_pop",
+        "kind": "烘焙甜心 IP",
+        "name": "Butterbear",
+        "cn_name": "黄油小熊",
+        "product": "Butterbear",
+        "accent": "#D99B52",
+        "ui_light_accent": "#B45309",
+        "palette": ["#E5B170", "#F2C991", "#7CC6A6", "#FFFFFF", "#F472B6"],
+        "tagline": "一体式烘焙蜂蜜黄油金棕毛绒脸配圆亮高光深棕眼与白底薄荷绿咖啡店小围兜，悬停银质甜品叉挑金黄融化黄油块，繁忙跳起扭胯爱心舞。",
+        "short_desc": "蜂蜜黄油毛绒小熊配白底薄荷绿小围兜，悬停银叉挑黄油块",
+        "traits": ["白底薄荷绿围兜", "一体焦糖黄油绒", "悬停甜品黄油叉", "女团扭胯爱心舞"],
+    },
+    {
+        "id": "bearisbug",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "meme_pop",
+        "kind": "打工人嘴替 IP",
+        "name": "BearisBug",
+        "cn_name": "小熊虫",
+        "product": "小熊虫 (BearisBug)",
+        "accent": "#E8874E",
+        "ui_light_accent": "#B85E2B",
+        "palette": ["#F9E2A8", "#E8874E", "#ECA08A", "#F48FB1", "#1D1714"],
+        "tagline": "奶油鹅黄宽圆熊脸配双耳间低矮三尖橘棕小皇冠、圆豆眼椭圆黑熊鼻与肚皮柔棕小短爪，悬停举投降小粉旗，4 秒休眠秒速躺平。",
+        "short_desc": "奶油黄宽圆熊脸配低矮三尖小皇冠与黑熊鼻，悬停举粉旗，休眠秒躺",
+        "traits": ["耳间三尖小皇冠", "宽圆熊脸黑熊鼻", "悬停投降小粉旗", "秒速平铺躺平睡"],
+    },
+    {
+        "id": "salary_cat",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "meme_pop",
+        "kind": "热门表情包 IP",
+        "name": "Salary Cat",
+        "cn_name": "月薪猫",
+        "product": "月薪喵",
+        "accent": "#3578E5",
+        "ui_light_accent": "#1D5BC6",
+        "palette": ["#FFFFFF", "#B6A18E", "#3578E5", "#593E31", "#F5B895"],
+        "tagline": "粗可可棕描边、两侧灰褐炸毛三角腮帮配纯白倒 V 脸与标志性双竖条天蓝胶囊眼（| ω |），悬停竖金黄小鱼干，繁忙还原捏鼻扇风散味舞。",
+        "short_desc": "灰褐炸毛腮帮配双竖条天蓝胶囊眼，悬停小鱼干，繁忙捏鼻散味",
+        "traits": ["双竖条天蓝胶囊眼", "灰褐炸毛三角腮", "悬停金黄小鱼干", "出圈捏鼻散味舞"],
+    },
+    {
+        "id": "maltese_dog",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "meme_pop",
+        "kind": "情侣萌宠 IP",
+        "name": "Maltese & Golden",
+        "cn_name": "线条小狗",
+        "product": "线条小狗",
+        "accent": "#F59E0B",
+        "ui_light_accent": "#D97706",
+        "palette": ["#FFFFFF", "#DDB882", "#E15353", "#FDE047", "#18181B"],
+        "tagline": "矮胖宽腮白团子身配头顶两角短圆外翘小狗软耳与极简笑脸，悬停递出五瓣小黄花，繁忙与休眠态红项圈小金毛同框贴贴。",
+        "short_desc": "矮胖宽腮短翘软耳线条小狗，悬停递小黄花，繁忙红圈金毛贴贴",
+        "traits": ["矮胖宽腮白团子", "短圆外翘小狗耳", "悬停递五瓣黄花", "红圈金毛双狗贴"],
+    },
+    {
+        "id": "labubu",
+        "pack": "trendy_ip",
+        "pixelGrid": 64,
+        "series": "mascot",
+        "group": "meme_pop",
+        "kind": "潮玩顶流 IP",
+        "name": "Labubu",
+        "cn_name": "拉布布",
+        "product": "THE MONSTERS",
+        "accent": "#785642",
+        "ui_light_accent": "#5A3D2C",
+        "palette": ["#785642", "#FAD7BA", "#FFFFFF", "#D9483B", "#261914"],
+        "tagline": "高耸分叉毛绒尖耳与深棕锯齿毛边头套紧裹横向宽桃粉脸，V 字眉下大竖椭圆眼配满口锯齿白牙坏笑，悬停伸出棕色毛绒精灵尖爪。",
+        "short_desc": "深棕锯齿毛边头套配满口锯齿白牙坏笑，悬停棕色毛绒精灵尖爪",
+        "traits": ["高耸分叉精灵耳", "锯齿毛边棕头套", "满口锯齿白牙笑", "悬停毛绒精灵爪"],
     },
 ]
 
@@ -1634,6 +1987,576 @@ def draw_grok_singularity(cv: PixCanvas, ox: int, oy: int, mode: str = "normal",
 
 
 # ---------------------------------------------------------------------------
+# Pack 2 (`trendy_ip`): 12 Trending Cute & Pop IP Pixel Renderers
+# ---------------------------------------------------------------------------
+
+def draw_sasumata_dart(cv: PixCanvas, prong_c, hi_c, shaft_c, pulse: bool = False):
+    """Y-forked Chiikawa / Hachiware Sasumata (讨伐棒) spearhead pointing at (2, 2) hotspot!"""
+    pts = [
+        "PH...P..",
+        "PH...PH.",
+        ".PH.PH..",
+        "..PHH...",
+        "...PMM..",
+        "....PMM.",
+        ".....MD.",
+        "......D.",
+    ]
+    cv.pattern(3, 3, pts, {"P": hi_c if pulse else prong_c, "H": hi_c, "M": prong_c, "D": shaft_c})
+
+
+def draw_carrot_dart(cv: PixCanvas, pulse: bool = False):
+    """Orange Carrot 'Zhang Tianzhong' (厌世胡萝卜张田中) pointer dart for Siamese Lipu!"""
+    O, H, D, G = hx("#F97316"), hx("#FDBA74"), hx("#C2410C"), hx("#22C55E")
+    pts = [
+        "O.......",
+        "OH......",
+        "OHHO....",
+        ".OHHOO..",
+        "..OHDOO.",
+        "...ODDG.",
+        "....OGGG",
+        ".....G.G",
+    ]
+    cv.pattern(3, 3, pts, {"O": H if pulse else O, "H": H, "D": D, "G": G})
+
+
+def draw_pixel_heart(cv: PixCanvas, ox: int, oy: int, c1, c2):
+    rows = [
+        ".HH.MM.",
+        "HHHMMMM",
+        "HHMMMMM",
+        ".HMMMM.",
+        "..MMM..",
+        "...M...",
+    ]
+    cv.pattern(ox, oy, rows, {"H": c1, "M": c2})
+
+
+def draw_chiikawa_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Chiikawa (吉伊): Snow-white round cub, tiny round ears, rosy blush, teary/squeezed eyes on click."""
+    W, S, P, E, T = hx("#FFFFFF"), hx("#CBD5E1"), hx("#FDA4AF"), hx("#18181B"), hx("#38BDF8")
+    if compact:
+        rows = [
+            "WW....WW",
+            ".WWWWWW.",
+            "WWEWWEWW",
+            "WPPWWPPW",
+            "WWWWWWWW",
+            ".SSSSSS.",
+        ]
+        cv.pattern(ox, oy, rows, {"W": W, "S": S, "P": P, "E": E})
+        return
+
+    cub = [
+        ".WW......WW.",
+        "WWPW....WPWW",
+        ".WWWWWWWWWW.",
+        "WWWWWWWWWWWW",
+        "WWWEWWWWWEWW",
+        "WWWWWWWWWWWW",
+        "WPPWWEEWWPPW",
+        "WWWWWWWWWWWW",
+        ".WWWWWWWWWW.",
+        "..SSSSSSSS..",
+    ]
+    if mood == "happy":
+        cub[4] = "WWETWWWWTEWW"
+        cub[5] = "WWWWEEWEEWWW"
+        cv.rect(ox - 1, oy + 5 - (frame % 2), 2, 2, W)
+        cv.rect(ox + 11, oy + 5 - ((frame + 1) % 2), 2, 2, W)
+    elif mood == "sleep":
+        cub[4] = "WWWWWWWWWWWW"
+        cub[5] = "WWWEEWWEEWWW"
+    elif mood == "error":
+        cub[4] = "WWTEWWWWETWW"
+        cub[6] = "WPPWEEEEWPPW"
+    cv.pattern(ox, oy, cub, {"W": W, "S": S, "P": P, "E": E, "T": T})
+
+
+def draw_hachiware_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Hachiware (小八): Pointed cat ears + signature sky-blue split V-bangs (八字蓝刘海) over white face."""
+    B, L, W, S, P, E = hx("#5B9BD5"), hx("#93C5FD"), hx("#FFFFFF"), hx("#CBD5E1"), hx("#FDA4AF"), hx("#18181B")
+    if compact:
+        rows = [
+            "BB....BB",
+            "BBBWWBBB",
+            "BWEWWEWB",
+            "WPPWWPPW",
+            "WWWWWWWW",
+            ".SSSSSS.",
+        ]
+        cv.pattern(ox, oy, rows, {"B": B, "W": W, "S": S, "P": P, "E": E})
+        return
+
+    cat = [
+        ".BB......BB.",
+        "BLBB....BBLB",
+        "BBBBWWWWBBBB",
+        "BBBWWWWWWBBB",
+        "BBWEWWWWWEBB",
+        "WWWWWWWWWWWW",
+        "WPPWWEEWWPPW",
+        "WWWWWWWWWWWW",
+        ".WWWWWWWWWW.",
+        "..SSSSSSSS..",
+    ]
+    if mood == "happy":
+        cat[4] = "BBWEEWWWEEBB"
+    elif mood == "sleep":
+        cat[4] = "BBWWWWWWWWBB"
+        cat[5] = "WWWEEWWEEWWW"
+    elif mood == "error":
+        cat[6] = "WPPWEEEEWPPW"
+    cv.pattern(ox, oy, cat, {"B": B, "L": L, "W": W, "S": S, "P": P, "E": E})
+    if mood != "sleep":
+        cv.rect(ox + 11, oy + 7 + (frame % 2), 2, 2, B)
+
+
+def draw_usagi_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Usagi (乌萨奇): Tall upright rabbit ears, cream-yellow fur, hyper energetic bounce."""
+    Y, M, P, W, E = hx("#FEF08A"), hx("#FACC15"), hx("#FB7185"), hx("#FFFFFF"), hx("#18181B")
+    if compact:
+        rows = [
+            ".YY..YY.",
+            ".YP..PY.",
+            "YYYYYYYY",
+            "YYEYYEYY",
+            "YPPYYPPY",
+            ".MMMMMM.",
+        ]
+        cv.pattern(ox, oy, rows, {"Y": Y, "M": M, "P": P, "E": E})
+        return
+
+    ear_shift = (frame % 2) if mood in ("happy", "busy") else 0
+    ears = [
+        "..YY....YY..",
+        "..YP....PY..",
+        "..YP....PY..",
+        "..YY....YY..",
+    ]
+    body = [
+        ".YYYYYYYYYY.",
+        "YYYYYYYYYYYY",
+        "YYYEYYYYEYYY",
+        "YPPYYEEYYPPY",
+        "YYYYYYYYYYYY",
+        ".YYYYYYYYYY.",
+        "..MMMMMMMM..",
+    ]
+    if mood == "happy":
+        body[2] = "YYYEEYYEEYYY"
+        body[3] = "YPPYYPPYYPPY"
+    elif mood == "sleep":
+        body[2] = "YYYYYYYYYYYY"
+        body[3] = "YYYEEYYEEYYY"
+    elif mood == "error":
+        body[3] = "YPPYEEEEYPPY"
+    cv.pattern(ox + ear_shift, oy, ears, {"Y": Y, "P": P})
+    cv.pattern(ox, oy + 4, body, {"Y": Y, "M": M, "P": P, "W": W, "E": E})
+
+
+def draw_lulu_capy_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Capybara Lulu (水豚噜噜): Round caramel-brown capybara, darker oval snout + 2 white front buck teeth!"""
+    B, H, M, W, P, E = hx("#C68B59"), hx("#E6B88A"), hx("#8C5830"), hx("#FFFFFF"), hx("#FB7185"), hx("#1C1917")
+    if compact:
+        rows = [
+            "MM....MM",
+            "HBBBBBBH",
+            "BEBBBBEB",
+            "BPMMMMPB",
+            "BBMWWMBB",
+            ".MMMMMM.",
+        ]
+        cv.pattern(ox, oy, rows, {"B": B, "H": H, "M": M, "W": W, "P": P, "E": E})
+        return
+
+    lulu = [
+        ".MM......MM.",
+        ".MHBBBBBBHM.",
+        "HBBBBBBBBBBH",
+        "BBEBBBBBBBEB",
+        "BPPBMMMMBPPB",
+        "BBBBMWWMBBBB",
+        "BBBBBBBBBBBB",
+        "BBBBBBBBBBBB",
+        ".BBBBBBBBBB.",
+        "..MM....MM..",
+    ]
+    if mood == "happy":
+        lulu[3] = "BBEEBBBBEEBB"
+    elif mood == "sleep":
+        lulu[3] = "BBBBBBBBBBBB"
+        lulu[4] = "BPPEMMMMEPPB"
+        # Expanding/shrinking cyan sleep snot-bubble!
+        bx = ox + 11
+        cv.rect(bx, oy + 3, 2 + (frame % 2), 2 + (frame % 2), hx("#7DD3FC"))
+    elif mood == "error":
+        lulu[5] = "BBBBMEEMBBBB"
+    cv.pattern(ox, oy, lulu, {"B": B, "H": H, "M": M, "W": W, "P": P, "E": E})
+
+
+def draw_loopy_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Zanmang Loopy (赞萌露比): Single curled pink top hair tuft + puffy white cheeks + dark nose + 2 white beaver teeth!"""
+    L, H, D, W, N = hx("#F472B6"), hx("#FBCFE8"), hx("#DB2777"), hx("#FFFFFF"), hx("#3B0A20")
+    if compact:
+        rows = [
+            "...LL...",
+            "DLLLLLLD",
+            "LNLLLLNL",
+            "LWWNNWWL",
+            "LLDWWDDL",
+            ".DDDDDD.",
+        ]
+        cv.pattern(ox, oy, rows, {"L": L, "D": D, "W": W, "N": N})
+        return
+
+    tuft_dx = (frame % 2) if mood in ("happy", "busy") else 0
+    cv.hline(ox + 5 + tuft_dx, ox + 6 + tuft_dx, oy, L)
+    cv.hline(ox + 4 + tuft_dx, ox + 6 + tuft_dx, oy + 1, H)
+
+    beaver = [
+        ".DD.LLLL.DD.",
+        "DLLHLLLLHLLD",
+        "LLNLLLLLLNLL",
+        "LLWWWNNWWWLL",
+        "LLLDDWWDDLLL",
+        "LLLLLLLLLLLL",
+        ".LLLLLLLLLL.",
+        "..DDDDDDDD..",
+    ]
+    if mood == "happy":
+        beaver[2] = "LLNNLLLLNNLL"
+    elif mood == "sleep":
+        beaver[2] = "LLLLLLLLLLLL"
+        beaver[3] = "LLNWWNNWWNLL"
+    elif mood == "error":
+        beaver[4] = "LLLNNNNNNLLL"
+    cv.pattern(ox, oy + 2, beaver, {"L": L, "H": H, "D": D, "W": W, "N": N})
+
+
+def draw_butterbear_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Butterbear (黄油小熊): Golden bakery bear, creamy butter muzzle, bright red neck ribbon bow."""
+    B, H, D, M, R, P, E = hx("#D99B52"), hx("#F3C078"), hx("#9A6324"), hx("#FEF3C7"), hx("#EF4444"), hx("#FB7185"), hx("#1C1917")
+    if compact:
+        rows = [
+            "DD....DD",
+            "HBBBBBBH",
+            "BEBMMBEB",
+            "BBMEEMBB",
+            ".BRRRRB.",
+            ".BBBBBB.",
+        ]
+        cv.pattern(ox, oy, rows, {"B": B, "H": H, "D": D, "M": M, "R": R, "E": E})
+        return
+
+    bear = [
+        ".DD......DD.",
+        "DHHB....BHHD",
+        ".HBBBBBBBBH.",
+        "BBBBBBBBBBBB",
+        "BBEBBBBBBBEB",
+        "BBPBMEEMBPBB",
+        "BBBBMMMMBBBB",
+        ".BBRRRRRRBB.",
+        ".BBBBBBBBBB.",
+        "..DD....DD..",
+    ]
+    if mood == "happy":
+        bear[4] = "BBEEBBBBEEBB"
+    elif mood == "sleep":
+        bear[4] = "BBBBBBBBBBBB"
+        bear[5] = "BBPEMEEMEPBB"
+    elif mood == "error":
+        bear[5] = "BBPBEEEEBPBB"
+    cv.pattern(ox, oy, bear, {"B": B, "H": H, "D": D, "M": M, "R": R, "P": P, "E": E})
+
+
+def draw_lipu_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Siamese Lipu (暹罗厘普): Cream body + dark espresso coal-black face mask & ears + wide bright eyes."""
+    C, S, K, W, B = hx("#EFE5D1"), hx("#D6C7AE"), hx("#2B211B"), hx("#FFFFFF"), hx("#38BDF8")
+    if compact:
+        rows = [
+            "KK....KK",
+            "KKCCCCKK",
+            "CKWKKWKC",
+            "CKKKKKKC",
+            "CCCCCCCC",
+            ".KK..KK.",
+        ]
+        cv.pattern(ox, oy, rows, {"C": C, "K": K, "W": W})
+        return
+
+    cat = [
+        "KK........KK",
+        "KKK......KKK",
+        "KKKCCCCCCKKK",
+        "CCKKKKKKKKCC",
+        "CKKWBKKWBKKC",
+        "CKKKKKKKKKKC",
+        ".CCKKKKKKCC.",
+        ".CCCCCCCCCC.",
+        "..SSSSSSSS..",
+        "..KK....KK..",
+    ]
+    if mood == "happy":
+        cat[4] = "CKKWWKKWWKKC"
+    elif mood == "sleep":
+        cat[4] = "CKKKKKKKKKKC"
+        cat[5] = "CKKWWKKWWKKC"
+    elif mood == "error":
+        R = hx("#F43F5E")
+        cat[4] = "CKKRRKKRRKKC"
+        cv.pattern(ox, oy, cat, {"C": C, "S": S, "K": K, "W": W, "B": B, "R": R})
+        return
+    cv.pattern(ox, oy, cat, {"C": C, "S": S, "K": K, "W": W, "B": B})
+
+
+def draw_carrot_tianzhong(cv: PixCanvas, ox: int, oy: int, dy: int = 0):
+    """Sidekick Carrot 'Zhang Tianzhong' (厌世胡萝卜张田中) for Lipu wait/sleep animations!"""
+    O, D, G, E = hx("#F97316"), hx("#C2410C"), hx("#22C55E"), hx("#18181B")
+    rows = [
+        ".G.G.",
+        "..G..",
+        ".OOO.",
+        "OEOEO",
+        "OOOOO",
+        ".OOO.",
+        "..D..",
+    ]
+    cv.pattern(ox, oy + dy, rows, {"O": O, "D": D, "G": G, "E": E})
+
+
+def draw_duodong_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Beagle Duodong (比格多栋): Tan & white blaze face + large floppy dark-brown hound ears hanging down sides."""
+    W, T, D, P, E = hx("#FFFFFF"), hx("#D98A3C"), hx("#4A3222"), hx("#FB7185"), hx("#18181B")
+    if compact:
+        rows = [
+            ".TTWWTT.",
+            "DTWWWWTD",
+            "DWEWWWED",
+            "DWWEEWWD",
+            ".WWWWWW.",
+            "..W..W..",
+        ]
+        cv.pattern(ox, oy, rows, {"W": W, "T": T, "D": D, "E": E})
+        return
+
+    dog = [
+        "..TTTWWTTT..",
+        ".DTTTWWTTTD.",
+        "DDTTWWWWTTDD",
+        "DDWEWWWWWEWD",
+        "DDWWWWWWWWDD",
+        "DDWWWEEWWWDD",
+        ".DWWWWPPWWD.",
+        "..TTWWWWTT..",
+        "..WWWWWWWW..",
+        "...WW..WW...",
+    ]
+    if mood == "happy" or (mood == "normal" and frame == 2):
+        # Sly beagle side-eye!
+        dog[3] = "DDWWEWWWWEDD"
+    elif mood == "sleep":
+        dog[3] = "DDWWWWWWWWDD"
+        dog[4] = "DDWEEWWEEWDD"
+    elif mood == "error":
+        dog[6] = ".DWWEEEEWWD."
+    cv.pattern(ox, oy, dog, {"W": W, "T": T, "D": D, "P": P, "E": E})
+    if mood in ("happy", "busy") and frame % 2 == 1:
+        # Flapping beagle ears outward!
+        cv.vline(ox - 1, oy + 2, oy + 5, D)
+        cv.vline(ox + 12, oy + 2, oy + 5, D)
+
+
+def draw_bearisbug_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """BearisBug (小熊虫): Milk-tea brown 6-limbed tardigrade-bear; flops completely flat on belly when sleeping!"""
+    B, H, D, P, E = hx("#D6B28D"), hx("#EAD0B3"), hx("#9E7650"), hx("#FDA4AF"), hx("#1C1917")
+    if compact:
+        rows = [
+            "BB....BB",
+            "BHHHHHHB",
+            "BEBBBBEB",
+            "DBPEEPBD",
+            "DBBBBBBD",
+            ".DD..DD.",
+        ]
+        cv.pattern(ox, oy, rows, {"B": B, "H": H, "D": D, "P": P, "E": E})
+        return
+
+    if mood == "sleep":
+        # Iconic 极速躺平 (flat horizontal pancake bear-bug with 6 stubby limbs splayed out!)
+        flat = [
+            "..BB........BB..",
+            ".BHHHHHHHHHHHHB.",
+            "DBBEEPBBBBBBBBBD",
+            "DBBBBBBBBBBBBBBD",
+            ".DDDDDDDDDDDDDD.",
+            "..DD...DD...DD..",
+        ]
+        cv.pattern(ox - 1, oy + 4, flat, {"B": B, "H": H, "D": D, "P": P, "E": E})
+        return
+
+    bug = [
+        ".BB......BB.",
+        ".BHHHHHHHHB.",
+        "BBBBBBBBBBBB",
+        "BBEBBBBBBBEB",
+        ".BPBBEEBBPB.",
+        ".BBBBBBBBBB.",
+        ".BBBBBBBBBB.",
+        ".BBBBBBBBBB.",
+        "..BBBBBBBB..",
+        "...DD..DD...",
+    ]
+    if mood == "happy":
+        bug[3] = "BBEEBBBBEEBB"
+    elif mood == "error":
+        bug[4] = ".BPBEEEEBPB."
+    cv.pattern(ox, oy, bug, {"B": B, "H": H, "D": D, "P": P, "E": E})
+
+    # Pair 1 & Pair 2 side tardigrade arms (plus Pair 3 bottom legs = 6 limbs total!)
+    wiggle = frame % 2
+    cv.rect(ox - 1, oy + 4 + wiggle, 2, 2, D)
+    cv.rect(ox + 11, oy + 5 - wiggle, 2, 2, D)
+    cv.rect(ox - 1, oy + 7 - wiggle, 2, 2, D)
+    cv.rect(ox + 11, oy + 6 + wiggle, 2, 2, D)
+
+
+def draw_salary_cat_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Salary Cat (月薪猫): Ragdoll cream & cocoa patches + large bright sky-blue pupil-less eyes!"""
+    W, M, D, B, C, P = hx("#FAF6F0"), hx("#B8926A"), hx("#8C6746"), hx("#38BDF8"), hx("#7DD3FC"), hx("#FDA4AF")
+    if compact:
+        rows = [
+            "DD....DD",
+            "MMWWWWMM",
+            "MWBBWWBB",
+            "WWWWPPWW",
+            "WWWWWWWW",
+            ".MM..MM.",
+        ]
+        rows[2] = "MBBWWBBM"
+        cv.pattern(ox, oy, rows, {"W": W, "M": M, "D": D, "B": B, "P": P})
+        return
+
+    ragdoll = [
+        "DD........DD",
+        "DMM......MMD",
+        "MMMMWWWWMMMM",
+        "MMWWWWWWWWMM",
+        "MWCCWWWWCCWM",
+        "MWBBWWWWBBWM",
+        "WWWWWPPWWWWW",
+        ".WWWWWWWWWW.",
+        ".MWWWWWWWWM.",
+        "..MM....MM..",
+    ]
+    if mood == "sleep":
+        ragdoll[4] = "MWWWWWWWWWWM"
+        ragdoll[5] = "MWBBWWWWBBWM"
+    elif mood == "error":
+        R = hx("#F43F5E")
+        ragdoll[4] = "MWRRWWWWRRWM"
+        ragdoll[5] = "MWRRWWWWRRWM"
+        cv.pattern(ox, oy, ragdoll, {"W": W, "M": M, "D": D, "B": B, "C": C, "P": P, "R": R})
+        return
+    cv.pattern(ox, oy, ragdoll, {"W": W, "M": M, "D": D, "B": B, "C": C, "P": P})
+
+    if mood == "busy":
+        # Viral "捏鼻扇风散味舞": one paw pinching nose, other paw waving breeze!
+        cv.rect(ox + 4, oy + 6, 2, 2, M)
+        wave_y = oy + 4 + (frame % 2) * 2
+        cv.rect(ox + 12, wave_y, 2, 2, W)
+        cv.set(ox + 14, wave_y - 1, C)
+        cv.set(ox + 14, wave_y + 2, B)
+
+
+def draw_maltese_dog_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False, golden: bool = False):
+    """Maltese & Golden (线条小狗): Pure white Maltese puppy (or warm Golden Retriever buddy when golden=True!)."""
+    if golden:
+        W, S = hx("#FDE68A"), hx("#F59E0B")
+    else:
+        W, S = hx("#FFFFFF"), hx("#CBD5E1")
+    P, E = hx("#FB7185"), hx("#18181B")
+
+    if compact:
+        rows = [
+            ".WWWWWW.",
+            "SWEWWEWS",
+            "SWWEEWWS",
+            ".WWPPWW.",
+            ".WWWWWW.",
+            "..W..W..",
+        ]
+        cv.pattern(ox, oy, rows, {"W": W, "S": S, "P": P, "E": E})
+        return
+
+    pup = [
+        "..WWWWWWWW..",
+        ".WWWWWWWWWW.",
+        "SSWWWWWWWWSS",
+        "SSWEWWWWEWSS",
+        "SSWWWEEWWWSS",
+        ".WWWWPPWWWW.",
+        ".WWWWWWWWWW.",
+        "..WWWWWWWW..",
+        "...WW..WW...",
+    ]
+    if mood == "happy":
+        pup[3] = "SSWEEWWEEWSS"
+    elif mood == "sleep":
+        pup[3] = "SSWWWWWWWWSS"
+        pup[4] = "SSWEEWWEEWSS"
+        pup[5] = ".WWWWWWWWWW."
+    elif mood == "error":
+        pup[5] = ".WWWEEEEWWW."
+    cv.pattern(ox, oy, pup, {"W": W, "S": S, "P": P, "E": E})
+    if mood != "sleep":
+        cv.set(ox + (10 if not golden else 1), oy + 6 - (frame % 2), S)
+
+
+def draw_labubu_sprite(cv: PixCanvas, ox: int, oy: int, mood: str = "normal", frame: int = 0, compact: bool = False):
+    """Labubu (拉布布): Tall pointed monster-bunny ears + fuzzy brown hood + wide serrated white toothy grin!"""
+    B, D, F, W, P, E = hx("#9A7152"), hx("#6E4D35"), hx("#FDE2C8"), hx("#FFFFFF"), hx("#FB7185"), hx("#18181B")
+    if compact:
+        rows = [
+            ".BB..BB.",
+            ".BF..FB.",
+            "BBFFFFBB",
+            "BFEFFEFB",
+            "BFWEWEFB",
+            ".BBBBBB.",
+        ]
+        cv.pattern(ox, oy, rows, {"B": B, "F": F, "W": W, "E": E})
+        return
+
+    monster = [
+        "..BB....BB..",
+        "..BFB..BFB..",
+        "..BFB..BFB..",
+        ".BBBBBBBBBB.",
+        "BBFFFFFFFFBB",
+        "BFEEFFFFEEFB",
+        "BFPFFPPFFPFB",
+        "BFWEWEWEWEFB",
+        ".BBBBBBBBBB.",
+        "..DD....DD..",
+    ]
+    if mood == "happy":
+        monster[5] = "BFEFFFFFFEFB"
+        monster[7] = "BWEWEWEWEWEB"
+    elif mood == "sleep":
+        monster[5] = "BBFFFFFFFFBB"
+        monster[6] = "BFEEFFFFEEFB"
+    elif mood == "error":
+        R = hx("#F43F5E")
+        monster[5] = "BFRRFFFFRRFB"
+        cv.pattern(ox, oy, monster, {"B": B, "D": D, "F": F, "W": W, "P": P, "E": E, "R": R})
+        return
+    cv.pattern(ox, oy + (frame % 2 if mood == "busy" else 0), monster, {"B": B, "D": D, "F": F, "W": W, "P": P, "E": E})
+
+
+# ---------------------------------------------------------------------------
 # Unified Frame Synthesis across All 20 AI Themes × 17 Roles × 4 Frames
 # ---------------------------------------------------------------------------
 
@@ -1660,6 +2583,19 @@ ACCENT_TABLE = {
     "chatgpt": ("#18181B", "#FAFAFA", "#475569", "#38BDF8", "#0F0F0F"),
     "grok_build": ("#94A3B8", "#F8FAFC", "#334155", "#38BDF8", "#111318"),
     "grok": ("#334155", "#F8FAFC", "#0F1117", "#F59E0B", "#0F1117"),
+    # Pack 2 (`trendy_ip`): 12 Trending Cute & Pop IP Accents
+    "chiikawa": ("#F472B6", "#FFFFFF", "#DB2777", "#38BDF8", "#FDA4AF"),
+    "hachiware": ("#5B9BD5", "#FFFFFF", "#2563EB", "#FDA4AF", "#3B82F6"),
+    "usagi": ("#FACC15", "#FEF08A", "#CA8A04", "#FB7185", "#EAB308"),
+    "lulu_capy": ("#C68B59", "#E6B88A", "#8C5830", "#FB7185", "#5C3A21"),
+    "loopy": ("#F472B6", "#FBCFE8", "#DB2777", "#FFFFFF", "#831843"),
+    "butterbear": ("#D99B52", "#FEF3C7", "#9A6324", "#EF4444", "#B91C1C"),
+    "lipu": ("#F97316", "#EFE5D1", "#2B211B", "#22C55E", "#2B211B"),
+    "duodong": ("#D98A3C", "#FFFFFF", "#4A3222", "#FB7185", "#4A3222"),
+    "bearisbug": ("#D6B28D", "#EAD0B3", "#9E7650", "#FDA4AF", "#78573A"),
+    "salary_cat": ("#38BDF8", "#FAF6F0", "#8C6746", "#7DD3FC", "#B8926A"),
+    "maltese_dog": ("#F59E0B", "#FFFFFF", "#CBD5E1", "#F43F5E", "#D97706"),
+    "labubu": ("#9A7152", "#FDE2C8", "#6E4D35", "#FB7185", "#4A3222"),
 }
 
 
@@ -1733,6 +2669,42 @@ def draw_actor(cv: PixCanvas, mid: str, ox: int, oy: int, pose: str = "normal", 
     elif mid == "grok":
         mode = "sleep" if pose == "sleep" else ("error" if pose == "error" else "normal")
         draw_grok_singularity(cv, ox, oy, mode=mode, frame=f, compact=compact)
+    elif mid == "chiikawa":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_chiikawa_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "hachiware":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_hachiware_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "usagi":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_usagi_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "lulu_capy":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_lulu_capy_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "loopy":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_loopy_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "butterbear":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_butterbear_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "lipu":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_lipu_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "duodong":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_duodong_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "bearisbug":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_bearisbug_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "salary_cat":
+        mood = "sleep" if pose == "sleep" else ("busy" if pose == "busy" else ("happy" if pose == "happy" else ("error" if pose == "error" else "normal")))
+        draw_salary_cat_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "maltese_dog":
+        mood = "sleep" if pose == "sleep" else ("happy" if pose in ("happy", "busy") else ("error" if pose == "error" else "normal"))
+        draw_maltese_dog_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
+    elif mid == "labubu":
+        mood = "sleep" if pose == "sleep" else ("busy" if pose == "busy" else ("happy" if pose == "happy" else ("error" if pose == "error" else "normal")))
+        draw_labubu_sprite(cv, ox, oy, mood=mood, frame=f, compact=compact)
 
 
 def render_frame(mid: str, sid: str, f: int) -> Image.Image:
@@ -1742,21 +2714,29 @@ def render_frame(mid: str, sid: str, f: int) -> Image.Image:
     m_hex, h_hex, d_hex, s_hex, c_hex = ACCENT_TABLE[mid]
     main_c, hi_c, dark_c, spark_c, cuff_c = hx(m_hex), hx(h_hex), hx(d_hex), hx(s_hex), hx(c_hex)
 
-    ax = 13 if mid in ("clawd", "deepseek", "qwen_capy", "yuanbao") else (15 if mid == "ollama" else 14)
-    ay = 11 if mid == "ollama" else (13 if mid in ("codex", "molty", "qwen_capy", "glm", "coze") else 14)
+    ax = 13 if mid in ("clawd", "deepseek", "qwen_capy", "yuanbao", "bearisbug") else (15 if mid == "ollama" else 14)
+    ay = 11 if mid in ("ollama", "usagi") else (13 if mid in ("codex", "molty", "qwen_capy", "glm", "coze", "loopy", "labubu") else 14)
 
     if sid == "default":
         if mid == "gemini":
-            # 4-color Google pointer dart!
             cols = [hx("#4285F4"), hx("#EA4335"), hx("#FBBC04"), hx("#34A853")]
             draw_pointer_dart(cv, cols[f % 4], cols[(f + 1) % 4], cols[(f + 3) % 4])
+        elif mid in ("chiikawa", "hachiware"):
+            draw_sasumata_dart(cv, main_c, hi_c, dark_c, pulse=(f == 1))
+        elif mid == "lipu":
+            draw_carrot_dart(cv, pulse=(f == 1))
         else:
             draw_pointer_dart(cv, main_c, hi_c, dark_c, pulse=(f == 1))
         draw_actor(cv, mid, ax, ay + bob, pose="normal", f=f)
 
     elif sid == "click":
         p_dy = [2, 1, -1, 0][f]
-        draw_pointer_dart(cv, spark_c if f == 0 else main_c, hi_c, dark_c, pulse=(f < 2))
+        if mid in ("chiikawa", "hachiware"):
+            draw_sasumata_dart(cv, main_c, hi_c, dark_c, pulse=(f < 2))
+        elif mid == "lipu":
+            draw_carrot_dart(cv, pulse=(f < 2))
+        else:
+            draw_pointer_dart(cv, spark_c if f == 0 else main_c, hi_c, dark_c, pulse=(f < 2))
         draw_click_sparks(cv, f, spark_c, hi_c)
         draw_actor(cv, mid, ax, ay + p_dy, pose="happy", f=f)
 
@@ -1771,9 +2751,25 @@ def render_frame(mid: str, sid: str, f: int) -> Image.Image:
         elif mid == "deepseek":
             cv.disc(7, 4 + tap, 1.5, hi_c)
             draw_deepseek_sprite(cv, 9, 12 + tap, tail_dy=[-1, 1, -1, 0][f], spout=alt)
-        elif mid == "lechat":
-            draw_cat_paw_pointer(cv, main_c, hi_c, dark_c, spark_c, tap)
-            draw_lechat_sprite(cv, 17, 19, compact=True)
+        elif mid in ("lechat", "chiikawa", "hachiware", "usagi", "lulu_capy", "loopy", "butterbear", "bearisbug", "labubu"):
+            paw_main = hx("#FFFFFF") if mid in ("chiikawa", "hachiware") else (hx("#FEF08A") if mid == "usagi" else main_c)
+            paw_hi = hx("#F8FAFC") if mid in ("chiikawa", "hachiware") else hi_c
+            paw_dark = main_c if mid in ("chiikawa", "hachiware") else dark_c
+            paw_pad = hx("#FDA4AF") if mid in ("chiikawa", "hachiware", "bearisbug") else (hx("#FFFFFF") if mid == "loopy" else spark_c)
+            draw_cat_paw_pointer(cv, paw_main, paw_hi, paw_dark, paw_pad, tap)
+            draw_actor(cv, mid, 17, 19, pose="normal", f=f, compact=True)
+        elif mid == "duodong":
+            draw_cat_paw_pointer(cv, hx("#FFFFFF"), hx("#F8FAFC"), hx("#4A3222"), hx("#D98A3C"), tap)
+            draw_actor(cv, mid, 17, 19, pose="normal", f=f, compact=True)
+        elif mid == "lipu":
+            draw_cat_paw_pointer(cv, hx("#2B211B"), hx("#EFE5D1"), hx("#18181B"), hx("#FDA4AF"), tap)
+            draw_actor(cv, mid, 17, 19, pose="normal", f=f, compact=True)
+        elif mid == "salary_cat":
+            draw_cat_paw_pointer(cv, hx("#FAF6F0"), hx("#FFFFFF"), hx("#B8926A"), hx("#38BDF8"), tap)
+            draw_actor(cv, mid, 17, 19, pose="normal", f=f, compact=True)
+        elif mid == "maltese_dog":
+            draw_cat_paw_pointer(cv, hx("#FFFFFF"), hx("#F8FAFC"), hx("#CBD5E1"), hx("#FB7185"), tap)
+            draw_maltese_dog_sprite(cv, 17, 19, compact=True, golden=True)
         else:
             draw_dorsal_hand_pointer(cv, main_c, hi_c, dark_c, cuff_c, spark_c, tap)
 
@@ -1838,6 +2834,52 @@ def render_frame(mid: str, sid: str, f: int) -> Image.Image:
             for i in range(4):
                 ang = (i + f) * (math.pi / 2) + 0.78
                 cv.disc(int(15 + math.cos(ang) * 9), int(15 + math.sin(ang) * 9), 1.3, g_cols[(i + f) % 4])
+        elif mid == "chiikawa":
+            dx = [-1, 0, 1, 0][f]
+            draw_chiikawa_sprite(cv, 11 + dx, 12, mood="happy", frame=f)
+            # Waving pink Sasumata on left + green weed tufts at bottom!
+            sx = 5 + alt
+            cv.vline(sx + 1, 10, 20, hx("#F472B6"))
+            cv.set(sx, 9, hx("#F472B6"))
+            cv.set(sx + 2, 9, hx("#F472B6"))
+            cv.vline(24, 19 - alt, 21, hx("#4ADE80"))
+            cv.vline(26, 18 + alt, 21, hx("#22C55E"))
+        elif mid == "hachiware":
+            draw_hachiware_sprite(cv, 9, 12 + alt, mood="happy", frame=f)
+            # Floating blue musical notes ♪
+            ny = 7 - alt * 2
+            cv.rect(22, ny + 3, 2, 2, hx("#60A5FA"))
+            cv.vline(23, ny, ny + 3, hx("#93C5FD"))
+            cv.hline(23, 25, ny, hx("#93C5FD"))
+        elif mid == "usagi":
+            dx, dy = [-2, 1, 2, -1][f], [-2, 0, -1, 1][f]
+            draw_usagi_sprite(cv, 10 + dx, 9 + dy, mood="happy", frame=f)
+            for sx, sy in ((5, 9 + alt * 3), (25, 8 + (1 - alt) * 4), (16, 4 + alt)):
+                cv.rect(sx, sy, 2, 2, hx("#FACC15") if (sx + f) % 2 == 0 else hx("#FB7185"))
+        elif mid == "lulu_capy":
+            draw_lulu_capy_sprite(cv, 10, 10 + alt, mood="happy", frame=f)
+            # Persimmon on head + cyan hot-spring water line & bubbles!
+            cv.rect(14, 7 + alt, 4, 2, hx("#FB923C"))
+            cv.hline(7, 24, 21, hx("#38BDF8"))
+            cv.hline(8, 23, 22, hx("#7DD3FC"))
+            cv.rect(6 + (f % 3), 15 - alt * 2, 2, 2, hx("#BAE6FD"))
+        elif mid == "loopy":
+            dx = [-1, 0, 1, 0][f]
+            draw_loopy_sprite(cv, 10 + dx, 11, mood="happy", frame=f)
+            draw_pixel_heart(cv, 21, 5 + alt, hx("#FBCFE8"), hx("#EC4899"))
+        elif mid == "butterbear":
+            dx = [-1, 1, -1, 1][f]
+            draw_butterbear_sprite(cv, 10 + dx, 12, mood="happy", frame=f)
+            draw_pixel_heart(cv, 12, 4 + alt, hx("#FCA5A5"), hx("#EF4444"))
+        elif mid == "lipu":
+            shake = [-1, 1, -1, 1][f]
+            draw_lipu_sprite(cv, 6 + shake, 12, mood="normal", frame=f)
+            draw_carrot_tianzhong(cv, 20, 13, dy=-alt * 2)
+        elif mid == "maltese_dog":
+            # Dual Puppy Snuggle: White Maltese + Golden Retriever bouncing together with a heart!
+            draw_maltese_dog_sprite(cv, 4, 13 + alt, mood="happy", frame=f, golden=False)
+            draw_maltese_dog_sprite(cv, 16, 13 + (1 - alt), mood="happy", frame=f, golden=True)
+            draw_pixel_heart(cv, 13, 5 - alt, hx("#FDA4AF"), hx("#F43F5E"))
         else:
             draw_actor(cv, mid, 10, 10 + alt, pose="busy", f=f)
             for i in range(4):
@@ -1929,10 +2971,24 @@ def render_frame(mid: str, sid: str, f: int) -> Image.Image:
 
     elif sid == "sleep":
         if mid == "gemini":
-            # 4-color Gemini spark resting beside Nano Banana Easter egg!
             draw_gemini_2026_spark(cv, 4, 13, mode="sleep", frame=f)
             draw_nano_banana_easter_egg(cv, 15, 19)
             draw_zzz(cv, f, hx("#FBBC04"), hx("#4285F4"))
+        elif mid == "usagi":
+            draw_usagi_sprite(cv, 5, 11, mood="sleep", frame=f)
+            # Giant riceball (海苔饭团) beside sleeping Usagi!
+            onigiri = ["..WW..", ".WWWW.", "WWWWWW", "WWEEWW"]
+            cv.pattern(18, 20, onigiri, {"W": hx("#FFFFFF"), "E": hx("#18181B")})
+            draw_zzz(cv, f, hx("#FEF08A"), hx("#FB7185"))
+        elif mid == "maltese_dog":
+            # Two puppies cuddled together sleeping!
+            draw_maltese_dog_sprite(cv, 3, 15, mood="sleep", frame=f, golden=False)
+            draw_maltese_dog_sprite(cv, 14, 15, mood="sleep", frame=f, golden=True)
+            draw_zzz(cv, f, hx("#FFFFFF"), hx("#F59E0B"))
+        elif mid == "lipu":
+            draw_lipu_sprite(cv, 5, 14, mood="sleep", frame=f)
+            draw_carrot_tianzhong(cv, 18, 17, dy=0)
+            draw_zzz(cv, f, hx("#EFE5D1"), hx("#F97316"))
         else:
             draw_actor(cv, mid, 6, 14, pose="sleep", f=f)
             draw_zzz(cv, f, hi_c, spark_c)
@@ -1957,28 +3013,49 @@ def checker_tile(w: int, h: int, cell: int = 12, dark: bool = True) -> Image.Ima
 
 
 def paste_scaled_sprite(board: Image.Image, sprite: Image.Image, x: int, y: int, scale: int, hotspot: list[int] | None = None, show_grid: bool = False):
-    sw, sh = sprite.width * scale, sprite.height * scale
-    big = sprite.resize((sw, sh), Image.Resampling.NEAREST)
+    target_px = 32 * scale
+    if sprite.width == 64:
+        if scale == 1:
+            big = downsample_64_to_32(sprite)
+        elif target_px == 64:
+            big = sprite
+        else:
+            big = sprite.resize((target_px, target_px), Image.Resampling.NEAREST)
+        grid_step = max(2, target_px // 64)
+        hs_half = max(1, scale // 4)
+    else:
+        big = sprite.resize((target_px, target_px), Image.Resampling.NEAREST)
+        grid_step = scale
+        hs_half = scale // 2
+
+    sw, sh = big.size
     board.alpha_composite(big, (x, y))
     dr = ImageDraw.Draw(board)
     if show_grid and scale >= 6:
-        gc = (255, 255, 255, 22)
-        for gx in range(0, sw + 1, scale):
+        gc = (255, 255, 255, 20)
+        for gx in range(0, sw + 1, grid_step):
             dr.line([(x + gx, y), (x + gx, y + sh)], fill=gc, width=1)
-        for gy in range(0, sh + 1, scale):
+        for gy in range(0, sh + 1, grid_step):
             dr.line([(x, y + gy), (x + sw, y + gy)], fill=gc, width=1)
     if hotspot is not None:
-        hx_px = x + hotspot[0] * scale + scale // 2
-        hy_px = y + hotspot[1] * scale + scale // 2
+        hx_px = x + hotspot[0] * scale + hs_half
+        hy_px = y + hotspot[1] * scale + hs_half
         rc = (244, 63, 94, 235)
         dr.line([(hx_px - 6, hy_px), (hx_px + 6, hy_px)], fill=rc, width=2)
         dr.line([(hx_px, hy_px - 6), (hx_px, hy_px + 6)], fill=rc, width=2)
 
 
-def render_master_all20_overview(all_frames: dict[str, dict[str, list[Image.Image]]]) -> Path:
-    """2480 × 2800 2-Column × 11-Row Bento Overview Poster featuring all 22 AI Themes!"""
-    rows_total = (len(MASCOTS) + 1) // 2
-    W, H = 2480, 152 + rows_total * 218 + 240
+def render_pack_overview(
+    all_frames: dict[str, dict[str, list[Image.Image]]],
+    pack_mascots: list[dict],
+    title_text: str,
+    subtitle_text: str,
+    out_filename: str,
+) -> Path:
+    """2480-wide 2-Column Bento Overview Poster for a theme pack + Dark/Light Contrast Test Bar."""
+    rows_total = (len(pack_mascots) + 1) // 2
+    row_h = 220
+    W, H = 2480, 152 + rows_total * (row_h + 14) + 240
     board = Image.new("RGBA", (W, H), hx("#0C0F16"))
     dr = ImageDraw.Draw(board)
 
@@ -1989,13 +3066,8 @@ def render_master_all20_overview(all_frames: dict[str, dict[str, list[Image.Imag
     f_small = load_cjk_font(13, bold=False)
     f_mono = load_mono_font(12, bold=False)
 
-    dr.text((60, 42), "PixCape · AI & Agents 首发主题包（22 款跨平台动态指针全家福）", font=f_title, fill=hx("#F8FAFC"))
-    dr.text(
-        (60, 98),
-        "双系列主题库：14 款萌宠与拟人角色（千问卡皮巴拉、海螺贝壳、智谱气泡眼、腾讯元宝等）+ 8 款极简品牌几何主标（千问紫晶主标、MiniMax 声波、四色 Gemini、黑白 ChatGPT、Grok Build）",
-        font=f_sub,
-        fill=hx("#94A3B8"),
-    )
+    dr.text((60, 42), title_text, font=f_title, fill=hx("#F8FAFC"))
+    dr.text((60, 98), subtitle_text, font=f_sub, fill=hx("#94A3B8"))
 
     preview_states = [
         ("default", 0, "default"),
@@ -2009,10 +3081,9 @@ def render_master_all20_overview(all_frames: dict[str, dict[str, list[Image.Imag
     state_lookup = {s["id"]: s for s in STATES}
 
     col_w = (W - 144) // 2
-    row_h = 204
     gx0, gy0 = 60, 152
 
-    for idx, m in enumerate(MASCOTS):
+    for idx, m in enumerate(pack_mascots):
         col = idx % 2
         row = idx // 2
         cx = gx0 + col * (col_w + 24)
@@ -2020,24 +3091,24 @@ def render_master_all20_overview(all_frames: dict[str, dict[str, list[Image.Imag
 
         dr.rounded_rectangle([cx, cy, cx + col_w, cy + row_h], radius=14, fill=hx("#131822"), outline=hx("#242D3F"), width=1)
 
-        ht = checker_tile(104, 104, cell=13, dark=True)
-        board.alpha_composite(ht, (cx + 18, cy + 22))
-        dr.rectangle([cx + 18, cy + 22, cx + 122, cy + 126], outline=hx("#2B354A"))
-        paste_scaled_sprite(board, all_frames[m["id"]]["default"][0], cx + 22, cy + 26, scale=3, hotspot=[2, 2])
+        ht = checker_tile(128, 128, cell=16, dark=True)
+        board.alpha_composite(ht, (cx + 16, cy + 16))
+        dr.rectangle([cx + 16, cy + 16, cx + 144, cy + 144], outline=hx("#2B354A"))
+        paste_scaled_sprite(board, all_frames[m["id"]]["default"][0], cx + 16, cy + 16, scale=4, hotspot=[2, 2])
 
-        dr.text((cx + 134, cy + 18), m["name"], font=f_h2, fill=hx("#F8FAFC"))
-        dr.text((cx + 134, cy + 46), f"{m['cn_name']} · {m['kind']}", font=f_small, fill=hx("#CBD5E1"))
-        dr.text((cx + 134, cy + 68), m["product"], font=f_small, fill=hx("#94A3B8"))
+        dr.text((cx + 156, cy + 18), m["name"], font=f_h2, fill=hx("#F8FAFC"))
+        dr.text((cx + 156, cy + 48), f"{m['cn_name']} · {m['kind']}", font=f_small, fill=hx("#CBD5E1"))
+        dr.text((cx + 156, cy + 72), m["product"], font=f_small, fill=hx("#94A3B8"))
         for si, sw_hex in enumerate(m["palette"]):
-            sx = cx + 134 + si * 28
-            dr.rounded_rectangle([sx, cy + 92, sx + 22, cy + 112], radius=5, fill=hx(sw_hex), outline=hx("#334155"))
+            sx = cx + 156 + si * 28
+            dr.rounded_rectangle([sx, cy + 98, sx + 22, cy + 118], radius=5, fill=hx(sw_hex), outline=hx("#334155"))
 
-        dr.text((cx + 18, cy + 142), m["short_desc"], font=f_small, fill=hx("#94A3B8"))
-        dr.text((cx + 18, cy + 168), " · ".join(m["traits"][:3]), font=f_small, fill=hx("#64748B"))
+        dr.text((cx + 18, cy + 156), m["short_desc"], font=f_small, fill=hx("#94A3B8"))
+        dr.text((cx + 18, cy + 182), " · ".join(m["traits"][:3]), font=f_small, fill=hx("#64748B"))
 
-        sx0 = cx + 398
+        sx0 = cx + 412
         for pi, (sid, fi, slabel) in enumerate(preview_states):
-            px = sx0 + pi * 108
+            px = sx0 + pi * 106
             py = cy + 26
             pt = checker_tile(96, 96, cell=12, dark=True)
             board.alpha_composite(pt, (px, py))
@@ -2046,22 +3117,21 @@ def render_master_all20_overview(all_frames: dict[str, dict[str, list[Image.Imag
             dr.text((px + 12, py + 106), state_lookup[sid]["name"], font=f_small, fill=hx("#CBD5E1"))
             dr.text((px + 12, py + 128), slabel, font=f_mono, fill=hx("#64748B"))
 
-    # Bottom All-22 Dark vs Light Surface Contrast Bar
     fy = gy0 + rows_total * (row_h + 14) + 8
     fh = H - fy - 34
     dr.rounded_rectangle([60, fy, W - 60, fy + fh], radius=14, fill=hx("#131822"), outline=hx("#242D3F"))
-    dr.text((84, fy + 14), f"{len(MASCOTS)} 款形象双底色反差护边实测：左侧纯黑终端 (#090C10) vs 右侧纯白桌面 (#F8FAFC)", font=f_body, fill=hx("#E2E8F0"))
+    dr.text((84, fy + 14), f"{len(pack_mascots)} 款形象双底色反差护边实测：左侧纯黑终端 (#090C10) vs 右侧纯白桌面 (#F8FAFC)", font=f_body, fill=hx("#E2E8F0"))
 
     half = (W - 188) // 2
     dr.rounded_rectangle([84, fy + 46, 84 + half, fy + fh - 14], radius=10, fill=hx("#090C10"), outline=hx("#262F40"))
     dr.rounded_rectangle([104 + half, fy + 46, W - 84, fy + fh - 14], radius=10, fill=hx("#F8FAFC"), outline=hx("#CBD5E1"))
-    step_x = (half - 24) // len(MASCOTS)
-    for idx, m in enumerate(MASCOTS):
+    step_x = (half - 24) // max(1, len(pack_mascots))
+    for idx, m in enumerate(pack_mascots):
         sp = all_frames[m["id"]]["default"][0]
         paste_scaled_sprite(board, sp, 96 + idx * step_x, fy + 64, scale=2)
         paste_scaled_sprite(board, sp, 116 + half + idx * step_x, fy + 64, scale=2)
 
-    out_path = SHEET_DIR / "00-ai-mascot-pack-overview.png"
+    out_path = SHEET_DIR / out_filename
     board.convert("RGB").save(out_path, "PNG", optimize=True)
     return out_path
 
@@ -2079,8 +3149,9 @@ def render_group_sheet(g_idx: int, group: dict, all_frames: dict[str, dict[str, 
     f_small = load_cjk_font(13, bold=False)
     f_mono = load_mono_font(13, bold=False)
 
+    grid_label = "原生 64×64 高密像素网格" if any(m.get("pixelGrid") == 64 for m in g_mascots) else "原生 32×32 像素网格"
     dr.text((56, 40), f"PixCape 主题包设定图 · {group['title']}", font=f_title, fill=hx("#F8FAFC"))
-    dr.text((56, 88), f"{group['en']}   |   原生 32×32 像素网格 · 双层反差护边 · 红十字为精确点击热点 Hotspot", font=f_sub, fill=hx("#94A3B8"))
+    dr.text((56, 88), f"{group['en']}   |   {grid_label} · 双层反差护边 · 红十字为精确点击热点 Hotspot", font=f_sub, fill=hx("#94A3B8"))
 
     cols = [
         ("default", 0, "常规指向"),
@@ -2132,7 +3203,7 @@ def render_group_sheet(g_idx: int, group: dict, all_frames: dict[str, dict[str, 
             ct = checker_tile(128, 128, cell=16, dark=True)
             board.alpha_composite(ct, (bx, by))
             dr.rectangle([bx, by, bx + 128, by + 128], outline=hx("#252F42"))
-            paste_scaled_sprite(board, all_frames[m["id"]][sid][fi], bx + 16, by + 16, scale=3, hotspot=state_lookup[sid]["hotspot"])
+            paste_scaled_sprite(board, all_frames[m["id"]][sid][fi], bx, by, scale=4, hotspot=state_lookup[sid]["hotspot"])
             hs = state_lookup[sid]["hotspot"]
             dr.text((bx + 10, by + 138), f"HS({hs[0]},{hs[1]}) · {state_lookup[sid]['fps']}fps", font=f_mono, fill=hx("#64748B"))
 
@@ -2160,7 +3231,12 @@ def render_mascot_sheet(idx: int, m: dict, m_frames: dict[str, list[Image.Image]
     dr.text((56, 92), f"产品归属：{m['product']}   |   {m['tagline']}", font=f_sub, fill=hx("#94A3B8"))
 
     dr.rounded_rectangle([56, 140, 720, 560], radius=14, fill=hx("#131822"), outline=hx("#242D3F"))
-    dr.text((80, 162), "8× 像素网格与双层反差描边蓝图 (32×32 Base)", font=f_h2, fill=hx("#F1F5F9"))
+    bp_title = (
+        "4× 高密像素网格与双层反差描边蓝图 (64×64 Hi-Res Pixel)"
+        if m.get("pixelGrid") == 64
+        else "8× 像素网格与双层反差描边蓝图 (32×32 Base)"
+    )
+    dr.text((80, 162), bp_title, font=f_h2, fill=hx("#F1F5F9"))
 
     bp_tile = checker_tile(256, 256, cell=16, dark=True)
     board.alpha_composite(bp_tile, (80, 206))
@@ -2198,7 +3274,10 @@ def render_mascot_sheet(idx: int, m: dict, m_frames: dict[str, list[Image.Image]
             ftile = checker_tile(96, 96, cell=12, dark=True)
             board.alpha_composite(ftile, (fx, fy))
             dr.rectangle([fx, fy, fx + 96, fy + 96], outline=hx("#252F42"))
-            paste_scaled_sprite(board, m_frames[sid][fi], fx, fy, scale=3, hotspot=state_lookup[sid]["hotspot"])
+            if m_frames[sid][fi].width == 64:
+                paste_scaled_sprite(board, m_frames[sid][fi], fx + 16, fy + 16, scale=2, hotspot=state_lookup[sid]["hotspot"])
+            else:
+                paste_scaled_sprite(board, m_frames[sid][fi], fx, fy, scale=3, hotspot=state_lookup[sid]["hotspot"])
             dr.text((fx + 104, fy + 38), f"F{fi + 1}", font=f_mono_b, fill=hx("#E2E8F0"))
             if fi < 3:
                 dr.text((fx + 128, fy + 38), "→", font=f_mono_b, fill=hx("#475569"))
@@ -2245,15 +3324,21 @@ def render_mascot_sheet(idx: int, m: dict, m_frames: dict[str, list[Image.Image]
     return out_path
 
 
-def render_animated_all20_gif(all_frames: dict[str, dict[str, list[Image.Image]]]) -> Path:
-    """Animated GIF displaying all 22 AI Themes (2 rows × 11 columns) animating live!"""
-    W, H = 1860, 620
+def render_pack_animated_gif(
+    all_frames: dict[str, dict[str, list[Image.Image]]],
+    pack_mascots: list[dict],
+    title_text: str,
+    out_filename: str,
+    width: int = 1860,
+) -> Path:
+    """Animated GIF displaying a theme pack (2 rows) animating live!"""
+    W, H = width, 620
     f_title = load_cjk_font(26, bold=True)
     f_body = load_cjk_font(13, bold=True)
     f_small = load_cjk_font(11, bold=False)
 
     gif_frames: list[Image.Image] = []
-    cols_n = (len(MASCOTS) + 1) // 2
+    cols_n = (len(pack_mascots) + 1) // 2
     col_w = (W - 60) // cols_n
     row_h = 250
 
@@ -2261,9 +3346,9 @@ def render_animated_all20_gif(all_frames: dict[str, dict[str, list[Image.Image]]
         fi = step % 4
         board = Image.new("RGBA", (W, H), hx("#0C0F16"))
         dr = ImageDraw.Draw(board)
-        dr.text((30, 22), "PixCape · 首发 AI & Agents 主题包（22 款吉祥物与品牌几何符号实时预览）", font=f_title, fill=hx("#F8FAFC"))
+        dr.text((30, 22), title_text, font=f_title, fill=hx("#F8FAFC"))
 
-        for mi, m in enumerate(MASCOTS):
+        for mi, m in enumerate(pack_mascots):
             c = mi % cols_n
             r = mi // cols_n
             cx = 30 + c * col_w
@@ -2288,7 +3373,7 @@ def render_animated_all20_gif(all_frames: dict[str, dict[str, list[Image.Image]]
 
         gif_frames.append(board.convert("P", palette=Image.Palette.ADAPTIVE, colors=255))
 
-    gif_path = SHEET_DIR / "00-animated-showcase.gif"
+    gif_path = SHEET_DIR / out_filename
     gif_frames[0].save(gif_path, save_all=True, append_images=gif_frames[1:], duration=160, loop=0, optimize=True)
     return gif_path
 
@@ -2309,6 +3394,13 @@ def main():
             "desc": "22 款知名 AI 官方吉祥物与 2026 最新极简品牌动态符号",
         },
         {
+            "id": "trendy_ip",
+            "name": "热门萌宠与潮玩包",
+            "en": "Trendy Cute & Pop IP Pack",
+            "status": "installed",
+            "desc": "20 款顶流萌宠与潮玩 IP：吉伊卡哇八小只全员、暹罗厘普四荤一素全员、水豚噜噜、赞萌露比、黄油小熊、小熊虫、月薪猫、线条小狗、拉布布",
+        },
+        {
             "id": "custom_local",
             "name": "我的自定义主题",
             "en": "My Custom Capes",
@@ -2322,16 +3414,9 @@ def main():
             "status": "slot",
             "desc": "可扩展主题包槽位：像素掌机、RPG 道具与独立游戏角色指针",
         },
-        {
-            "id": "anime_pop",
-            "name": "动漫与潮玩包",
-            "en": "Anime & Pop Pack",
-            "status": "slot",
-            "desc": "可扩展主题包槽位：热门番剧吉祥物、潮玩手办与日常萌宠指针",
-        },
     ]
     for m in MASCOTS:
-        m["pack"] = "ai_icons"
+        m.setdefault("pack", "ai_icons")
 
     all_roles = STATES + EXTRA_OS_STATES
     all_frames: dict[str, dict[str, list[Image.Image]]] = {}
@@ -2355,14 +3440,21 @@ def main():
 
         for si, st in enumerate(all_roles):
             sid = st["id"]
-            frames = [render_frame(mid, sid, f) for f in range(4)]
-            all_frames[mid][sid] = frames
+            if m.get("pack") == "trendy_ip":
+                frames_2x = [render_trendy_64(mid, sid, f) for f in range(4)]
+                frames_1x = [downsample_64_to_32(fr2) for fr2 in frames_2x]
+                all_frames[mid][sid] = frames_2x
+            else:
+                frames_1x = [render_frame(mid, sid, f) for f in range(4)]
+                frames_2x = [fr.resize((64, 64), Image.Resampling.NEAREST) for fr in frames_1x]
+                all_frames[mid][sid] = frames_1x
 
             strip_1x = Image.new("RGBA", (32 * 4, 32), TRANSPARENT)
             strip_2x = Image.new("RGBA", (64 * 4, 64), TRANSPARENT)
             urls_2x = []
-            for fi, fr in enumerate(frames):
-                fr2 = fr.resize((64, 64), Image.Resampling.NEAREST)
+            for fi in range(4):
+                fr = frames_1x[fi]
+                fr2 = frames_2x[fi]
                 strip_1x.alpha_composite(fr, (fi * 32, 0))
                 strip_2x.alpha_composite(fr2, (fi * 64, 0))
                 if si < len(STATES):
@@ -2380,7 +3472,7 @@ def main():
 
     manifest = {
         "name": "PixCape — Universal Cross-Platform Dynamic Cursor Platform",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "nativeGrid": [32, 32],
         "retinaGrid": [64, 64],
         "packs": packs,
@@ -2395,20 +3487,51 @@ def main():
         encoding="utf-8",
     )
 
-    print("1/4 Rendering Master All-20 Overview Poster...")
-    render_master_all20_overview(all_frames)
+    ai_mascots = [m for m in MASCOTS if m.get("pack") == "ai_icons"]
+    trendy_mascots = [m for m in MASCOTS if m.get("pack") == "trendy_ip"]
 
-    print("2/4 Rendering 5 Ecosystem Group Widescreen Boards...")
+    print("1/5 Rendering AI & Agents Starter Pack Overview Poster (22 themes)...")
+    render_pack_overview(
+        all_frames,
+        ai_mascots,
+        "PixCape · AI & Agents 首发主题包（22 款跨平台动态指针全家福）",
+        "双系列主题库：14 款萌宠与拟人角色（千问卡皮巴拉、海螺贝壳、智谱气泡眼、腾讯元宝等）+ 8 款极简品牌几何主标（千问紫晶主标、MiniMax 声波、四色 Gemini、黑白 ChatGPT、Grok Build）",
+        "00-ai-mascot-pack-overview.png",
+    )
+
+    print("2/5 Rendering Trendy Cute & Pop IP Pack Overview Poster (20 themes)...")
+    render_pack_overview(
+        all_frames,
+        trendy_mascots,
+        "PixCape · 热门萌宠与潮玩主题包（20 款顶流家族 IP 动态指针全家福）",
+        "吉伊卡哇八小只全员（吉伊/小八/乌萨奇/飞鼠/栗子馒头/海獭/狮萨/古本屋）+ 暹罗厘普四荤一素全员（厘普/多栋/秀珍/张田中/小河）+ 水豚噜噜/露比/黄油小熊/小熊虫/月薪猫/线条小狗/拉布布",
+        "00-trendy-ip-pack-overview.png",
+    )
+
+    print("3/5 Rendering 8 Group Widescreen Boards...")
     for gi, grp in enumerate(GROUPS):
         render_group_sheet(gi, grp, all_frames)
 
-    print("3/4 Rendering 20 Individual Full-State Spec Sheets...")
+    print(f"4/5 Rendering {len(MASCOTS)} Individual Full-State Spec Sheets...")
     for idx, m in enumerate(MASCOTS):
         render_mascot_sheet(idx, m, all_frames[m["id"]])
 
-    print("4/4 Rendering All-20 Live Animated Showcase GIF...")
-    render_animated_all20_gif(all_frames)
-    print("Done! Generated 20 themes × 17 roles × 4 frames = 1,360 sprite frames + 27 design sheets.")
+    print("5/5 Rendering Animated Showcase GIFs...")
+    render_pack_animated_gif(
+        all_frames,
+        ai_mascots,
+        "PixCape · 首发 AI & Agents 主题包（22 款吉祥物与品牌几何符号实时预览）",
+        "00-animated-showcase.gif",
+        width=1860,
+    )
+    render_pack_animated_gif(
+        all_frames,
+        trendy_mascots,
+        "PixCape · 热门萌宠与潮玩包（20 款吉伊卡哇八小只、暹罗厘普家族与潮玩顶流实时动态预览）",
+        "00-trendy-animated-showcase.gif",
+        width=1760,
+    )
+    print(f"Done! Generated {len(MASCOTS)} themes × 17 roles × 4 frames = {len(MASCOTS) * 17 * 4} sprite frames.")
 
 
 if __name__ == "__main__":

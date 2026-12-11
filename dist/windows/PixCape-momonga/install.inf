@@ -1,0 +1,51 @@
+; PixCape Windows Cursor Installer — Momonga (吉伊卡哇 (Chiikawa))
+; Right-click this file in File Explorer and select "Install" (右键点击选择“安装”)
+
+[Version]
+signature="$CHICAGO$"
+
+[DefaultInstall]
+CopyFiles = Scheme.Cur
+AddReg    = Scheme.Reg
+
+[DestinationDirs]
+Scheme.Cur = 10,"%CUR_DIR%"
+
+[Scheme.Reg]
+HKCU,"Control Panel\Cursors\Schemes","%SCHEME_NAME%",0x00020000,"%10%\%CUR_DIR%\%pointer%,%10%\%CUR_DIR%\%help%,%10%\%CUR_DIR%\%work%,%10%\%CUR_DIR%\%busy%,%10%\%CUR_DIR%\%cross%,%10%\%CUR_DIR%\%text%,%10%\%CUR_DIR%\%hand%,%10%\%CUR_DIR%\%unavailiable%,%10%\%CUR_DIR%\%vert%,%10%\%CUR_DIR%\%horz%,%10%\%CUR_DIR%\%dgn1%,%10%\%CUR_DIR%\%dgn2%,%10%\%CUR_DIR%\%move%,%10%\%CUR_DIR%\%alternate%,%10%\%CUR_DIR%\%link%"
+
+[Scheme.Cur]
+"normal.ani"
+"help.ani"
+"working.ani"
+"busy.ani"
+"precision.ani"
+"text.ani"
+"handwriting.ani"
+"unavailable.ani"
+"vert.ani"
+"horz.ani"
+"dgn1.ani"
+"dgn2.ani"
+"move.ani"
+"alternate.ani"
+"link.ani"
+
+[Strings]
+CUR_DIR       = "Cursors\PixCape-momonga"
+SCHEME_NAME   = "PixCape - Momonga"
+pointer       = "normal.ani"
+help          = "help.ani"
+work          = "working.ani"
+busy          = "busy.ani"
+cross         = "precision.ani"
+text          = "text.ani"
+hand          = "handwriting.ani"
+unavailiable  = "unavailable.ani"
+vert          = "vert.ani"
+horz          = "horz.ani"
+dgn1          = "dgn1.ani"
+dgn2          = "dgn2.ani"
+move          = "move.ani"
+alternate     = "alternate.ani"
+link          = "link.ani"

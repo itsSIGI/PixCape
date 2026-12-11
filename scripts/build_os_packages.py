@@ -192,13 +192,27 @@ MACOS_IDENTIFIER_MAP = {
     "wait": ["com.apple.coregraphics.Wait"],
     "progress": ["com.apple.cursor.4"],
     "pointer": ["com.apple.cursor.13", "com.apple.coregraphics.PointingHand"],
-    "grab": ["com.apple.cursor.11"],
-    "grabbing": ["com.apple.cursor.12"],
-    "crosshair": ["com.apple.cursor.7", "com.apple.coregraphics.Crosshair"],
-    "ew_resize": ["com.apple.cursor.28", "com.apple.cursor.17", "com.apple.cursor.18"],
-    "ns_resize": ["com.apple.cursor.23", "com.apple.cursor.19", "com.apple.cursor.24"],
-    "nwse_resize": ["com.apple.cursor.33"],
-    "nesw_resize": ["com.apple.cursor.35"],
+    "grab": ["com.apple.cursor.12"],
+    "grabbing": ["com.apple.cursor.11"],
+    "crosshair": ["com.apple.cursor.7", "com.apple.cursor.20", "com.apple.coregraphics.Crosshair"],
+    "ew_resize": [
+        "com.apple.cursor.17",
+        "com.apple.cursor.18",
+        "com.apple.cursor.19",
+        "com.apple.cursor.27",
+        "com.apple.cursor.28",
+        "com.apple.cursor.38",
+    ],
+    "ns_resize": [
+        "com.apple.cursor.21",
+        "com.apple.cursor.22",
+        "com.apple.cursor.23",
+        "com.apple.cursor.31",
+        "com.apple.cursor.32",
+        "com.apple.cursor.36",
+    ],
+    "nwse_resize": ["com.apple.cursor.33", "com.apple.cursor.34", "com.apple.cursor.35"],
+    "nesw_resize": ["com.apple.cursor.29", "com.apple.cursor.30", "com.apple.cursor.37"],
     "move": ["com.apple.cursor.39"],
     "not_allowed": ["com.apple.cursor.3", "com.apple.coregraphics.OperationNotAllowed"],
     "help": ["com.apple.cursor.40"],
@@ -411,17 +425,19 @@ def main():
             frames_1x[sid] = load_strip_frames(m_sprite_dir / f"{sid}_strip_1x.png", 32, 4)
             frames_2x[sid] = load_strip_frames(m_sprite_dir / f"{sid}_strip_2x.png", 64, 4)
 
-        # 1. Build Windows package
+        # 1. Build Windows package (64x64 native frames for Hi-Res 64px pixel packs, 32x32 for classic 32px packs)
         w_dir = win_root / f"PixCape-{mid}"
         w_dir.mkdir(parents=True, exist_ok=True)
+        use_hires_win = m.get("pixelGrid") == 64
+        win_mult = 2 if use_hires_win else 1
+        win_src = frames_2x if use_hires_win else frames_1x
         for win_file, sid in WINDOWS_ROLE_TARGETS:
             spec = role_specs[sid]
             hx_p, hy_p = spec["hotspot"]
-            ani_bytes = encode_win_ani(frames_1x[sid], hx_p, hy_p, spec["fps"])
+            ani_bytes = encode_win_ani(win_src[sid], hx_p * win_mult, hy_p * win_mult, spec["fps"])
             (w_dir / f"{win_file}.ani").write_bytes(ani_bytes)
-        # Also output static 32x32 .cur for normal & link
-        (w_dir / "normal.cur").write_bytes(encode_win_cur(frames_1x["default"][0], 2, 2))
-        (w_dir / "link.cur").write_bytes(encode_win_cur(frames_1x["pointer"][0], 7, 2))
+        (w_dir / "normal.cur").write_bytes(encode_win_cur(win_src["default"][0], 2 * win_mult, 2 * win_mult))
+        (w_dir / "link.cur").write_bytes(encode_win_cur(win_src["pointer"][0], 7 * win_mult, 2 * win_mult))
         (w_dir / "install.inf").write_text(build_windows_inf(m), encoding="utf-8")
 
         # 2. Build macOS Mousecape .cape package

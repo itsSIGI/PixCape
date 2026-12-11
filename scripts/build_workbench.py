@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """
-Builds the redesigned PixCape Interactive Desktop Playground & Native Switcher UI:
-- index.html (GitHub Pages Live Interactive Desktop Showcase)
-- ui-dist/index.html (Tauri v2 Frontend Dist)
+Builds the PixCape Pixel Collectible Gallery & Specimen Studio UI:
+- index.html (GitHub Pages Live Showcase)
+- ui-dist/index.html (Tauri v2 & macOS Native Client Frontend)
 
-Self-contained compiler: reads directly from `sprites/manifest.json` and `sprites/<id>/*_strip_2x.png`.
+Design Architecture:
+- Tactile Pixel Hardware & Collectible Specimen Gallery (Teenage Engineering / Playdate / Raycast Store precision)
+- Left 56%: 4-Column Collectible Pixel Character Cards (52x52 pixel pedestal, live hover animation, 3-chip brand palette, 1-click/double-click OS apply)
+- Right 44%: 4x Pixel Grid Microscope + F1..F4 Filmstrip + 4x4 Live Animated 16-State Specimen Matrix + Integrated Tactile Feel Test Dock
 """
 
 from __future__ import annotations
 import base64
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -25,22 +29,42 @@ def png_to_data_url(img: Image.Image) -> str:
 
 
 def build_cursor_pack_data_js() -> str:
-    manifest = json.loads((SPRITE_DIR / "manifest.json").read_text(encoding="utf-8"))
+    manifest_path = SPRITE_DIR / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     states = manifest["states"]
+    extra_states = manifest.get("extraOsStates", [])
     mascots = manifest["mascots"]
     frames2x: dict[str, dict[str, list[str]]] = {}
+    pack_hasher = hashlib.sha256()
 
     for m in mascots:
         mid = m["id"]
         frames2x[mid] = {}
         mdir = SPRITE_DIR / mid
+        m_hasher = hashlib.sha256()
+        m_hasher.update(f"{mid}:{m.get('renderStyle', 'pixel')}:{m.get('name', '')}".encode("utf-8"))
+
+        for st in states + extra_states:
+            sid = st["id"]
+            sp = mdir / f"{sid}_strip_2x.png"
+            if sp.exists():
+                m_hasher.update(sp.read_bytes())
+
+        m["sha256"] = m_hasher.hexdigest()[:16]
+        pack_hasher.update(f"{mid}:{m['sha256']};".encode("utf-8"))
+
         for st in states:
             sid = st["id"]
             strip = Image.open(mdir / f"{sid}_strip_2x.png").convert("RGBA")
+            cell_w = strip.width // 4
+            cell_h = strip.height
             frames2x[mid][sid] = [
-                png_to_data_url(strip.crop((i * 64, 0, (i + 1) * 64, 64)))
+                png_to_data_url(strip.crop((i * cell_w, 0, (i + 1) * cell_w, cell_h)))
                 for i in range(4)
             ]
+
+    manifest["contentHash"] = pack_hasher.hexdigest()[:16]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     bundle = {
         "packs": manifest.get("packs", []),
@@ -53,70 +77,63 @@ def build_cursor_pack_data_js() -> str:
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PixCape · 跨平台动态鼠标指针游乐场与像素工坊</title>
+  <title>PixCape · Cross-Platform Pixel Cursor Studio</title>
+  <link rel="icon" type="image/png" href="__APP_ICON_DATA_URL__" />
   <style>
     :root {
       color-scheme: light;
-      --bg-rail: #f4f6fa;
-      --bg-rail-elev: #ffffff;
-      --bg-rail-hover: #e8edf5;
-      --bg-mat: #dce3ef;
-      --mat-cross: rgba(25, 35, 56, 0.14);
-      --bg-menubar: rgba(245, 247, 251, 0.94);
-      --bg-win: #ffffff;
-      --bg-win-head: #f1f4f9;
-      --bg-win-subtle: #ebeef5;
-      --bg-code: #161a23;
-      --text-code: #eef2f7;
-      --border: #d5dce8;
-      --border-strong: #b9c4d6;
-      --text-primary: #131720;
-      --text-secondary: #3f4756;
-      --text-muted: #4d5668;
-      --accent: #b8472a;
-      --accent-soft: rgba(184, 71, 42, 0.12);
-      --accent-ink: #ffffff;
+      --bg-chassis: #f1f4f9;
+      --bg-surface: #ffffff;
+      --bg-recessed: #e7ecf4;
+      --bg-pedestal: #eef2f8;
+      --bg-hover: #e2e8f2;
+      --bg-code: #141822;
+      --text-code: #eef2f8;
+      --border: #d3dbe8;
+      --border-strong: #b6c2d6;
+      --text-primary: #11151f;
+      --text-secondary: #3d4657;
+      --text-muted: #4b5568;
+      --accent: #c24129;
+      --accent-soft: rgba(194, 65, 41, 0.11);
+      --btn-primary-bg: #11151f;
+      --btn-primary-fg: #ffffff;
       --focus-ring: #2563eb;
       --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
       --danger: #b91c1c;
-      --win-shadow: 0 18px 42px -12px rgba(18, 24, 38, 0.16), 0 3px 10px -2px rgba(18, 24, 38, 0.07);
-      --win-shadow-active: 0 24px 54px -12px rgba(18, 24, 38, 0.23), 0 4px 14px -2px rgba(18, 24, 38, 0.09);
-      --pop-shadow: 0 16px 36px -8px rgba(18, 24, 38, 0.18), 0 2px 8px rgba(18, 24, 38, 0.08);
+      --pop-shadow: 0 18px 40px -10px rgba(15, 21, 34, 0.18), 0 3px 10px rgba(15, 21, 34, 0.08);
       --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Segoe UI", sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
 
     html.dark {
       color-scheme: dark;
-      --bg-rail: #131720;
-      --bg-rail-elev: #1b202c;
-      --bg-rail-hover: #232938;
-      --bg-mat: #0c0f15;
-      --mat-cross: rgba(203, 213, 225, 0.11);
-      --bg-menubar: rgba(20, 24, 33, 0.94);
-      --bg-win: #191e29;
-      --bg-win-head: #202634;
-      --bg-win-subtle: #141822;
-      --bg-code: #0f1219;
-      --text-code: #e6edf5;
-      --border: #283040;
-      --border-strong: #394459;
-      --text-primary: #f1f5f9;
-      --text-secondary: #b4bfd0;
-      --text-muted: #9aa6ba;
-      --accent: #e07655;
-      --accent-soft: rgba(224, 118, 85, 0.16);
-      --accent-ink: #ffffff;
+      --bg-chassis: #0d1017;
+      --bg-surface: #151a24;
+      --bg-recessed: #0a0d13;
+      --bg-pedestal: #10141d;
+      --bg-hover: #1c2331;
+      --bg-code: #0a0d13;
+      --text-code: #e6edf6;
+      --border: #232b3b;
+      --border-strong: #354158;
+      --text-primary: #f2f5fa;
+      --text-secondary: #b4bfd2;
+      --text-muted: #98a5bc;
+      --accent: #ea6a47;
+      --accent-soft: rgba(234, 106, 71, 0.15);
+      --btn-primary-bg: #f2f5fa;
+      --btn-primary-fg: #0d1017;
       --focus-ring: #60a5fa;
       --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
       --danger: #f43f5e;
-      --win-shadow: 0 20px 46px -12px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
-      --win-shadow-active: 0 28px 60px -12px rgba(0, 0, 0, 0.68), 0 6px 16px rgba(0, 0, 0, 0.42);
-      --pop-shadow: 0 18px 42px -8px rgba(0, 0, 0, 0.62), 0 3px 10px rgba(0, 0, 0, 0.4);
+      --pop-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.42);
     }
 
     * { box-sizing: border-box; }
@@ -126,7 +143,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       margin: 0;
       padding: 0;
       height: 100%;
-      background: var(--bg-mat);
+      background: var(--bg-chassis);
       color: var(--text-primary);
       font-family: var(--font-sans);
       font-size: 13px;
@@ -139,18 +156,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     *::-webkit-scrollbar-track { background: transparent; }
     *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
-    button, input, textarea {
+    button, input {
       font-family: inherit;
       font-size: inherit;
       color: inherit;
     }
-
     button {
       -webkit-appearance: none;
       appearance: none;
       touch-action: manipulation;
     }
-
     :focus-visible {
       outline: 2px solid var(--focus-ring);
       outline-offset: 2px;
@@ -162,934 +177,666 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       image-rendering: pixelated;
     }
 
-    /* Main 2-Column Studio Shell */
-    .studio-layout {
-      display: grid;
-      grid-template-columns: 312px minmax(0, 1fr);
+    /* App Shell */
+    .studio-app {
+      display: flex;
+      flex-direction: column;
       height: 100vh;
       overflow: hidden;
     }
 
-    /* Left Theme Drawer Rail */
-    .cape-rail {
-      background: var(--bg-rail);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      position: relative;
-      z-index: 40;
-    }
-
-    .rail-top {
+    /* Top Precision Studio Header */
+    .studio-topbar {
+      min-height: 54px;
+      padding: 8px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px 12px;
-      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 50;
     }
 
-    .brand-lockup {
+    .topbar-left {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 14px;
+      flex: 1 1 auto;
       min-width: 0;
+      overflow: hidden;
     }
 
-    .brand-mark {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: var(--text-primary);
-      color: var(--bg-rail);
-      display: grid;
-      place-items: center;
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 14px;
+      border-right: 1px solid var(--border);
       flex-shrink: 0;
     }
 
-    .brand-name {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 680;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-
-    .brand-sub {
+    .brand-icon {
+      width: 28px;
+      height: 28px;
       display: block;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      font-weight: 450;
+      flex-shrink: 0;
     }
 
-    .rail-icon-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .brand-wordmark {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 720;
+      letter-spacing: -0.025em;
     }
 
-    .icon-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-rail-elev);
-      color: var(--text-secondary);
+    .series-tabs {
       display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-    }
-    .icon-btn:hover {
-      background: var(--bg-rail-hover);
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-    .icon-btn[aria-expanded="true"] {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
-
-    /* Pack Picker & Segmented Series Filter */
-    .rail-filters {
-      padding: 12px 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .pack-trigger {
-      width: 100%;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-rail-elev);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 560;
-      cursor: pointer;
-      transition: border-color 140ms ease, background-color 140ms ease;
-    }
-    .pack-trigger:hover {
-      border-color: var(--border-strong);
-    }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       padding: 3px;
       border-radius: 9px;
-      background: var(--bg-rail-hover);
+      background: var(--bg-recessed);
       border: 1px solid var(--border);
       gap: 2px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .series-tabs::-webkit-scrollbar {
+      display: none;
     }
 
-    .seg-btn {
-      height: 25px;
+    .series-tab {
+      height: 26px;
+      padding: 0 11px;
       border: none;
       border-radius: 6px;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 11.5px;
-      font-weight: 550;
+      font-size: 12px;
+      font-weight: 560;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
-      transition: background-color 140ms ease, color 140ms ease;
+      transition: background-color 130ms ease, color 130ms ease;
     }
-    .seg-btn:hover { color: var(--text-primary); }
-    .seg-btn[aria-selected="true"] {
-      background: var(--bg-rail-elev);
+    .series-tab:hover { color: var(--text-primary); }
+    .series-tab[aria-selected="true"] {
+      background: var(--bg-surface);
       color: var(--text-primary);
-      font-weight: 620;
+      font-weight: 650;
     }
 
-    /* Scrollable 2-Column Theme Roster */
-    .theme-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 12px;
-    }
-
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .theme-card {
-      position: relative;
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 9px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-rail-elev);
-      text-align: left;
-      cursor: pointer;
-      min-width: 0;
-      transition: background-color 130ms ease, border-color 130ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .theme-card:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-rail-hover);
-    }
-    .theme-card[aria-selected="true"] {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .theme-sprite-box {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--bg-rail);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
       flex-shrink: 0;
     }
 
-    .theme-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .theme-title {
-      font-size: 12px;
-      font-weight: 630;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.25;
-    }
-    .theme-caption {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .os-live-dot {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
-
-    /* Context-Aware Rail Footer (Web vs Native Desktop App) */
-    .rail-footer {
-      padding: 12px 14px 14px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-rail);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .selected-summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-    }
-    .selected-summary strong {
+    .ctrl-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
       color: var(--text-primary);
-      font-weight: 640;
-    }
-
-    .cta-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 7px;
-    }
-
-    .btn-primary {
-      height: 34px;
-      padding: 0 13px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      background: var(--text-primary);
-      color: var(--bg-rail);
       font-size: 12.5px;
-      font-weight: 620;
+      font-weight: 580;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      cursor: pointer;
-      transition: opacity 140ms ease, transform 120ms ease;
-    }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-primary:active { transform: scale(0.985); }
-
-    .btn-secondary {
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-rail-elev);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 560;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      white-space: nowrap;
+      text-decoration: none;
       cursor: pointer;
       transition: background-color 140ms ease, border-color 140ms ease;
     }
-    .btn-secondary:hover {
-      background: var(--bg-rail-hover);
+    .ctrl-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
     }
-
-    /* Dismissible Popovers (Preferences & Pack Switcher) */
-    .popover {
-      position: absolute;
-      background: var(--bg-win);
-      box-shadow: var(--pop-shadow);
-      border-radius: 12px;
-      padding: 12px;
-      z-index: 120;
-      display: none;
-    }
-    .popover.open { display: block; }
-
-    #prefsPopover {
-      top: 52px;
-      left: 36px;
-      width: 262px;
-    }
-
-    #packPopover {
-      top: 98px;
-      left: 14px;
-      right: 14px;
-    }
-
-    .pop-title {
-      font-size: 12px;
+    .ctrl-btn.has-update {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--text-primary);
       font-weight: 640;
-      margin: 0 0 10px;
-      color: var(--text-primary);
     }
 
-    .pref-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 0;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .toggle-pill {
-      height: 24px;
-      padding: 0 9px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg-win-subtle);
-      color: var(--text-secondary);
-      font-size: 11.5px;
-      font-weight: 560;
-      cursor: pointer;
-    }
-    .toggle-pill[aria-pressed="true"] {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
-
-    .pack-option {
-      width: 100%;
-      padding: 8px 10px;
+    .icon-sq-btn {
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      border: none;
-      background: transparent;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      cursor: pointer;
-    }
-    .pack-option:hover { background: var(--bg-win-subtle); }
-    .pack-option[aria-selected="true"] { background: var(--accent-soft); }
-    .pack-opt-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-    .pack-opt-desc {
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    /* Right Side: Simulated OS Desktop Playground */
-    .desktop-shell {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      position: relative;
-      background-color: var(--bg-mat);
-      background-image: radial-gradient(var(--mat-cross) 1px, transparent 1px);
-      background-size: 22px 22px;
-    }
-
-    /* Simulated Desktop Top Menu Bar */
-    .os-menubar {
-      height: 40px;
-      padding: 0 16px;
-      background: var(--bg-menubar);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 30;
-      user-select: none;
-    }
-
-    .menubar-left, .menubar-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .menubar-active-ip {
-      font-weight: 650;
-      font-size: 12.5px;
-      padding-right: 8px;
-      margin-right: 4px;
-      border-right: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .menubar-item {
-      height: 26px;
-      padding: 0 8px;
-      border-radius: 5px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 520;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .menubar-item:hover {
-      background: var(--bg-rail-hover);
-      color: var(--text-primary);
-    }
-
-    .telemetry-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 7px;
-      background: var(--bg-win-subtle);
       border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .icon-sq-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Main 2-Zone Architectural Workspace */
+    .studio-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(430px, 0.98fr);
+      min-height: 0;
+    }
+
+    /* Zone 1: Collectible Pixel Character Gallery */
+    .gallery-pane {
+      overflow-y: auto;
+      padding: 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gallery-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gallery-heading {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 660;
+      letter-spacing: -0.01em;
+    }
+
+    .gallery-hint {
       font-size: 12px;
       color: var(--text-secondary);
     }
-    .telemetry-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
+
+    .collectible-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 10px;
     }
 
-    /* Interactive Custom-Cursor Desktop Stage */
-    .desktop-stage {
-      flex: 1;
+    /* Tactile Cartridge / Specimen Card */
+    .specimen-card {
       position: relative;
-      overflow: hidden;
-      user-select: none;
-    }
-    .desktop-stage.custom-cursor-active,
-    .desktop-stage.custom-cursor-active * {
-      cursor: none !important;
-    }
-
-    /* Desktop Shortcut Icons */
-    .desktop-icons {
-      position: absolute;
-      top: 18px;
-      left: 18px;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      z-index: 5;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .specimen-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .specimen-card[aria-selected="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
-    .desk-icon {
-      width: 76px;
-      padding: 8px 4px 6px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
+    .card-top-row {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      text-align: center;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .desk-icon:hover {
-      background: rgba(128, 134, 148, 0.12);
-    }
-    .desk-icon-glyph {
-      width: 38px;
-      height: 38px;
+
+    /* Recessed Pixel Pedestal with Architectural Corner Ticks */
+    .pixel-pedestal {
+      width: 56px;
+      height: 56px;
       border-radius: 10px;
-      background: var(--bg-win);
-      box-shadow: 0 4px 12px rgba(20, 23, 30, 0.10);
+      background: var(--bg-pedestal);
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      color: var(--text-primary);
-    }
-    .desk-icon-label {
-      font-size: 11px;
-      font-weight: 540;
-      color: var(--text-primary);
-      line-height: 1.2;
-    }
-
-    /* Realistic Floating OS Windows (Shadow elevation only — no ghost border!) */
-    .os-window {
-      position: absolute;
-      background: var(--bg-win);
-      border-radius: 13px;
-      box-shadow: var(--win-shadow);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: box-shadow 160ms ease;
-    }
-    .os-window.focused {
-      box-shadow: var(--win-shadow-active);
-    }
-
-    .win-titlebar {
-      height: 36px;
-      padding: 0 12px;
-      background: var(--bg-win-head);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      position: relative;
       flex-shrink: 0;
     }
 
-    .win-dots {
+    .palette-chips {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 3px;
+      padding-top: 2px;
     }
-    .win-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: none;
-      padding: 0;
+    .p-chip {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px rgba(128, 138, 158, 0.38);
     }
-    .win-dot.close { background: #ef4444; }
-    .win-dot.min { background: #f59e0b; }
-    .win-dot.max { background: #22c55e; }
 
-    .win-title {
-      font-size: 12px;
-      font-weight: 600;
+    .card-active-pill {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
       color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 620;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .card-name {
+      font-size: 13.5px;
+      font-weight: 680;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .card-subline {
+      font-size: 11.5px;
+      color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .win-badge {
+    /* Zone 2: Character Specimen Poster & Live Feel Stage */
+    .inspector-pane {
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Section A: Hero Specimen Header */
+    .hero-specimen {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .loupe-column {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 148px;
+      min-width: 0;
+    }
+
+    .loupe-frame {
+      width: 148px;
+      height: 148px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .loupe-frame.bg-checker {
+      background-color: #161b26;
+      background-image:
+        linear-gradient(45deg, #212838 25%, transparent 25%),
+        linear-gradient(-45deg, #212838 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #212838 75%),
+        linear-gradient(-45deg, transparent 75%, #212838 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    }
+    .loupe-frame.bg-dark { background: #090c12; }
+    .loupe-frame.bg-light { background: #f8fafc; }
+
+    .surface-cycle-btn {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 20, 30, 0.78);
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 560;
+      cursor: pointer;
+    }
+
+    .filmstrip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      width: 148px;
+    }
+    .film-cell {
+      height: 28px;
+      padding: 0 2px;
+      min-width: 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-recessed);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .film-cell.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    .hero-info {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hero-title-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hero-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 740;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    .hero-cn {
+      font-size: 13.5px;
+      font-weight: 560;
+      color: var(--text-secondary);
+    }
+
+    .hero-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .meta-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border);
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--text-muted);
     }
 
-    /* Window 1: Code & Terminal Workspace */
-    #winEditor {
-      top: 22px;
-      left: 112px;
-      width: 524px;
-      height: 328px;
-      z-index: 12;
+    .hero-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
     }
 
-    .editor-tabs {
+    .apply-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 6px 10px 0;
-      background: var(--bg-win-subtle);
-      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      padding-top: 2px;
     }
 
-    .tab-strip {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .size-seg {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border);
     }
-
-    .ed-tab {
-      height: 27px;
-      padding: 0 10px;
-      border-radius: 7px 7px 0 0;
-      border: 1px solid transparent;
-      border-bottom: none;
+    .size-opt {
+      height: 30px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
       background: transparent;
       color: var(--text-secondary);
       font-size: 11.5px;
-      font-weight: 540;
+      font-weight: 580;
+      cursor: pointer;
+    }
+    .size-opt[aria-checked="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 660;
+    }
+
+    .primary-action-btn {
+      flex: 1;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: none;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-size: 13px;
+      font-weight: 660;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: opacity 140ms ease, transform 120ms ease;
     }
-    .ed-tab.active {
-      background: var(--bg-win);
-      border-color: var(--border);
-      color: var(--text-primary);
-      font-weight: 610;
-    }
-    .ed-tab.locked {
-      color: var(--text-muted);
-    }
+    .primary-action-btn:hover { opacity: 0.92; }
+    .primary-action-btn:active { transform: scale(0.985); }
 
-    .help-chip {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--bg-win);
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 650;
-      display: inline-grid;
-      place-items: center;
-      margin-bottom: 4px;
-    }
-
-    .editor-body {
-      flex: 1;
+    /* Section B: 4x4 Live Animated 16-State Specimen Matrix */
+    .matrix-section {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 12px;
       gap: 10px;
-      min-height: 0;
     }
 
-    .code-area {
-      flex: 1;
-      width: 100%;
-      resize: none;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-code);
-      color: var(--text-code);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.55;
-      padding: 10px 12px;
-      user-select: text;
-    }
-
-    .editor-toolbar {
+    .section-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 660;
+    }
 
-    .sim-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+    .state-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
     }
 
-    .mini-btn {
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 7px;
+    .matrix-cell {
+      padding: 7px 6px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg-win-subtle);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 560;
-      white-space: nowrap;
-      display: inline-flex;
+      background: var(--bg-recessed);
+      display: flex;
       align-items: center;
-      gap: 5px;
-      text-decoration: none;
+      gap: 7px;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 130ms ease, background-color 130ms ease;
     }
-    .mini-btn:hover { background: var(--bg-rail-hover); border-color: var(--border-strong); }
-
-    /* Window Resize Handles (All Edges & Corners) */
-    .rz-e { position: absolute; top: 36px; right: 0; width: 7px; bottom: 12px; }
-    .rz-s { position: absolute; left: 12px; right: 12px; bottom: 0; height: 7px; }
-    .rz-se { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; }
-    .rz-sw { position: absolute; left: 0; bottom: 0; width: 14px; height: 14px; }
-
-    /* Window 2: Color Swatch Picker & Vector Pan Pad */
-    #winCanvas {
-      top: 368px;
-      left: 112px;
-      width: 524px;
-      z-index: 11;
+    .matrix-cell:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+    .matrix-cell.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
-    .canvas-body {
-      padding: 11px 12px;
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    .swatch-zone {
+    .matrix-cell-text {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      min-width: 0;
     }
-
-    .zone-caption {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    .swatch-strip {
-      height: 54px;
-      border-radius: 8px;
+    .m-state-cn {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
       overflow: hidden;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      border: 1px solid var(--border);
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .m-state-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .pan-pad {
-      border-radius: 8px;
+    /* Section C: Integrated Tactile Feel Test Pad */
+    .feel-pad-section {
+      flex: 1;
+      padding: 14px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .feel-stage {
+      flex: 1;
+      min-height: 138px;
+      padding: 12px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background-color: var(--bg-win-subtle);
+      background: var(--bg-recessed);
       position: relative;
       overflow: hidden;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 12px;
-      height: 54px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    #panCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    /* Window 3: 8x Pixel Loupe Microscope */
-    #winLoupe {
-      top: 22px;
-      right: 22px;
-      width: 318px;
-      z-index: 13;
-    }
-
-    .loupe-body {
-      padding: 12px;
-      display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 10px;
     }
-
-    .loupe-top {
-      display: grid;
-      grid-template-columns: 144px minmax(0, 1fr);
-      gap: 11px;
-      align-items: center;
+    .feel-stage.custom-cursor-active,
+    .feel-stage.custom-cursor-active * {
+      cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=") 0 0, none !important;
     }
 
-    .loupe-stage {
-      width: 144px;
-      height: 144px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-    .loupe-stage.bg-checker {
-      background-color: #1b202b;
-      background-image:
-        linear-gradient(45deg, #262d3d 25%, transparent 25%),
-        linear-gradient(-45deg, #262d3d 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #262d3d 75%),
-        linear-gradient(-45deg, transparent 75%, #262d3d 75%);
-      background-size: 14px 14px;
-      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
-    }
-    .loupe-stage.bg-dark { background: #0a0c10; }
-    .loupe-stage.bg-light { background: #f8fafc; }
-
-    .loupe-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .loupe-state-name {
-      font-size: 13.5px;
-      font-weight: 650;
-      line-height: 1.2;
-    }
-    .loupe-state-desc {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-    }
-
-    .loupe-specs {
+    .feel-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-    .spec-tag {
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--bg-win-subtle);
-      border: 1px solid var(--border);
-    }
-
-    .frame-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-    .frame-cell {
-      padding: 5px 4px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg-win-subtle);
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 2px;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-    }
-    .frame-cell.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--text-primary);
+      gap: 8px;
     }
 
-    .loupe-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    /* Bottom 16-State Quick Dock */
-    .state-dock {
-      padding: 8px 14px 10px;
-      background: var(--bg-menubar);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      display: flex;
+    .feel-widget {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 12px;
+      font-weight: 560;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      overflow-x: auto;
-      z-index: 25;
-    }
-
-    .dock-item {
-      flex: 0 0 auto;
-      min-width: 62px;
-      padding: 5px 6px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      transition: background-color 130ms ease, border-color 130ms ease, transform 130ms ease;
-    }
-    .dock-item:hover {
-      background: var(--bg-rail-hover);
-      transform: translateY(-2px);
-    }
-    .dock-item.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-    .dock-item-label {
-      font-size: 11.5px;
-      font-weight: 540;
-      color: var(--text-secondary);
       white-space: nowrap;
     }
-    .dock-item.selected .dock-item-label {
-      color: var(--text-primary);
-      font-weight: 620;
+
+    .feel-input {
+      flex: 1;
+      min-width: 150px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 12px;
     }
 
-    /* Simulated Custom Cursor Actor & Particle Canvas */
+    .feel-track-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .swatch-mini-bar {
+      height: 32px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      display: inline-grid;
+      grid-template-columns: repeat(4, 18px);
+    }
+
+    .resize-pill-group {
+      display: inline-flex;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .rz-zone {
+      padding: 7px 8px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 560;
+      border-right: 1px solid var(--border);
+    }
+    .rz-zone:last-child { border-right: none; }
+
+    /* Custom Cursor Overlay inside Feel Stage */
     #trailCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 60;
+      z-index: 30;
     }
-
     #cursorActor {
       position: absolute;
       top: 0;
       left: 0;
       pointer-events: none;
-      z-index: 70;
+      z-index: 40;
       display: none;
       will-change: transform;
     }
     #cursorSprite {
       display: block;
-      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.24));
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
     }
     #hotspotCross {
       position: absolute;
@@ -1107,14 +854,72 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     #hotspotCross::before { left: 4px; top: 0; width: 1px; height: 9px; }
     #hotspotCross::after { top: 4px; left: 0; height: 1px; width: 9px; }
 
-    /* Clean Modal Sheets (Install Guide & Custom PNG Pixel Workshop) */
+    /* Popovers & Modal Sheets */
+    .popover {
+      position: absolute;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--pop-shadow);
+      border-radius: 12px;
+      padding: 12px;
+      z-index: 150;
+      display: none;
+    }
+    .popover.open { display: block; }
+
+    #prefsPopover {
+      top: 52px;
+      right: 18px;
+      width: 256px;
+    }
+
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .toggle-pill {
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-recessed);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 580;
+      cursor: pointer;
+    }
+    .toggle-pill[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .pack-item {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .pack-item:hover { background: var(--bg-hover); }
+    .pack-item[aria-selected="true"] { background: var(--accent-soft); }
+
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 18, 24, 0.42);
+      background: rgba(8, 11, 18, 0.54);
       backdrop-filter: blur(3px);
       -webkit-backdrop-filter: blur(3px);
-      z-index: 200;
+      z-index: 220;
       display: none;
       align-items: center;
       justify-content: center;
@@ -1125,40 +930,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .sheet-dialog {
       width: 100%;
       max-width: 560px;
-      background: var(--bg-win);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: 15px;
-      box-shadow: var(--win-shadow-active);
+      box-shadow: var(--pop-shadow);
       overflow: hidden;
     }
-
     .sheet-head {
       padding: 14px 18px;
-      background: var(--bg-win-head);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .sheet-title {
-      margin: 0;
-      font-size: 14.5px;
-      font-weight: 660;
-    }
+    .sheet-title { margin: 0; font-size: 15px; font-weight: 680; }
+    .sheet-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 
-    .sheet-body {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .os-switch {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .cmd-block {
+    .os-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .cmd-box {
       padding: 11px 12px;
       border-radius: 10px;
       background: var(--bg-code);
@@ -1172,94 +961,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       overflow-x: auto;
     }
 
-    .workshop-grid {
+    .workshop-layout {
       display: grid;
       grid-template-columns: 164px minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
 
-    .calib-pad {
-      width: 160px;
-      height: 160px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      cursor: crosshair;
-      overflow: hidden;
-    }
-
-    /* Toast Notice */
     .toast {
       position: fixed;
-      bottom: 82px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(8px);
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: 9px;
       background: var(--text-primary);
-      color: var(--bg-rail);
-      font-size: 12px;
-      font-weight: 560;
+      color: var(--bg-surface);
+      font-size: 12.5px;
+      font-weight: 600;
       box-shadow: var(--pop-shadow);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 160ms ease, transform 160ms ease;
-      z-index: 260;
+      transition: opacity 150ms ease, transform 150ms ease;
+      z-index: 300;
     }
-    .toast.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1040px) {
+      .studio-topbar { flex-wrap: wrap; padding: 10px 16px; }
+      .topbar-left { flex-basis: 100%; }
     }
 
-    @media (max-width: 960px) {
-      .studio-layout {
-        grid-template-columns: 1fr;
-        height: auto;
-        min-height: 100vh;
-        overflow: visible;
-      }
-      .cape-rail {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        max-height: 380px;
-      }
-      .os-menubar {
-        height: auto;
-        min-height: 40px;
-        padding: 8px 12px;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .menubar-left {
-        flex-wrap: wrap;
-      }
-      #focusEditorMenuBtn, #focusCanvasMenuBtn, #focusLoupeMenuBtn {
-        display: none;
-      }
-      .desktop-stage {
-        min-height: 0;
-        padding: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      .os-window, #winEditor, #winCanvas, #winLoupe {
-        position: relative !important;
-        left: auto !important;
-        right: auto !important;
-        top: auto !important;
-        width: 100% !important;
-        height: auto !important;
-      }
-      .code-area {
-        min-height: 132px;
-      }
-      .canvas-body {
-        grid-template-columns: 1fr;
-      }
-      .desktop-icons, .rz-e, .rz-s, .rz-se, .rz-sw { display: none; }
-      .workshop-grid { grid-template-columns: 1fr; }
-      .os-switch { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 980px) {
+      .studio-app { height: auto; min-height: 100vh; overflow: visible; }
+      .studio-topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+      .topbar-left { flex-wrap: wrap; }
+      .studio-body { grid-template-columns: 1fr; }
+      .gallery-pane { border-right: none; border-bottom: 1px solid var(--border); max-height: 430px; }
+      .hero-specimen { grid-template-columns: 1fr; }
+      .state-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workshop-layout { grid-template-columns: 1fr; }
+      .os-tabs { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1271,391 +1013,277 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </style>
 </head>
 <body>
-  <div class="studio-layout">
-    <!-- Left Rail: Theme Pack & Roster Drawer -->
-    <aside class="cape-rail" aria-label="指针主题抽屉">
-      <div class="rail-top">
-        <div class="brand-lockup">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 2.5L12.5 7.2L8.2 8.8L6.6 13.2L3 2.5Z" />
-              <path d="M9.5 9.5L13 13" />
-            </svg>
-          </span>
-          <div>
-            <h1 class="brand-name">PixCape</h1>
-            <span class="brand-sub" id="runtimeBadge">桌面交互游乐场</span>
-          </div>
+  <div class="studio-app">
+    <!-- Top Studio Bar -->
+    <header class="studio-topbar">
+      <div class="topbar-left">
+        <div class="brand-cluster">
+          <img src="__APP_ICON_DATA_URL__" width="28" height="28" class="brand-icon pixelated" alt="" />
+          <h1 class="brand-wordmark">PixCape</h1>
         </div>
 
-        <div class="rail-icon-actions">
-          <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="切换亮色与暗夜桌面主题" title="切换亮色 / 暗夜主题">
-            <svg id="themeIconSvg" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7Z" />
-            </svg>
-          </button>
-          <button id="prefsTriggerBtn" type="button" class="icon-btn" aria-label="打开试玩偏好调校菜单" aria-expanded="false" aria-controls="prefsPopover" title="指针尺寸与物理手感调校">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" />
-              <circle cx="6" cy="4.5" r="1.6" fill="var(--bg-rail-elev)" />
-              <line x1="2.5" y1="11.5" x2="13.5" y2="11.5" />
-              <circle cx="10.5" cy="11.5" r="1.6" fill="var(--bg-rail-elev)" />
-            </svg>
-          </button>
-        </div>
+        <div id="seriesTabsBar" class="series-tabs" role="tablist" aria-label="按主题分组筛选"></div>
       </div>
 
-      <!-- Dismissible Preferences Popover -->
-      <div id="prefsPopover" class="popover" role="dialog" aria-label="试玩手感与尺寸设置">
-        <p class="pop-title">指针尺寸与靶场手感</p>
-        <div class="pref-row">
-          <span>指针渲染尺寸</span>
-          <button id="sizeCycleBtn" type="button" class="toggle-pill tabular" aria-pressed="true">1.25× (40pt)</button>
-        </div>
-        <div class="pref-row">
-          <span>移动惯性物理倾角</span>
-          <button id="tiltToggleBtn" type="button" class="toggle-pill" aria-pressed="true">已开启</button>
-        </div>
-        <div class="pref-row">
-          <span>红十字 Hotspot 靶心</span>
-          <button id="hotspotToggleBtn" type="button" class="toggle-pill" aria-pressed="false">已隐藏</button>
-        </div>
-        <div class="pref-row">
-          <span>0.35× 逐帧慢动作</span>
-          <button id="slowToggleBtn" type="button" class="toggle-pill" aria-pressed="false">正常速度</button>
-        </div>
-        <div class="pref-row">
-          <span>点击微拟音反馈</span>
-          <button id="soundToggleBtn" type="button" class="toggle-pill" aria-pressed="true">已开启</button>
-        </div>
-        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;color:var(--text-muted);">快捷键 [ / ] 切换角色</span>
-          <button id="exportSheetBtn" type="button" class="toggle-pill">导出 PNG 图集</button>
-        </div>
-      </div>
+      <div class="topbar-right">
+        <button id="nativeLiveFxBtn" type="button" class="ctrl-btn" aria-pressed="true" style="display:none;" title="开启或关闭全桌面左键点击爆点形变与 4 秒静止自动打盹">全局特效: 开</button>
+        <button id="nativeUpdateBtn" type="button" class="ctrl-btn tabular" style="display:none;" title="检查云端新主题包热更新与客户端新版本">检查更新</button>
+        <button id="nativeRestoreTopBtn" type="button" class="ctrl-btn" style="display:none;">恢复原厂</button>
+        <button id="openWorkshopTopBtn" type="button" class="ctrl-btn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+          <span>像素工坊</span>
+        </button>
+        <a id="webDownloadClientLink" href="https://github.com/itsSIGI/PixCape/releases" target="_blank" rel="noopener noreferrer" class="ctrl-btn">下载客户端 ↗</a>
 
-      <!-- Pack Dropdown & 3-Way Series Segmented Control -->
-      <div class="rail-filters">
-        <button id="packTriggerBtn" type="button" class="pack-trigger" aria-expanded="false" aria-controls="packPopover">
-          <span id="currentPackLabel">AI &amp; Agents 首发包 (22)</span>
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="4 6 8 10 12 6" />
+        <button id="themeModeBtn" type="button" class="icon-sq-btn" aria-label="切换深色与浅色工作台" title="切换深色 / 浅色工作台">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" />
+            <path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" />
           </svg>
         </button>
-
-        <div class="segmented" role="tablist" aria-label="按形象系列筛选">
-          <button type="button" class="seg-btn" role="tab" data-series="all" aria-selected="true">全部 22</button>
-          <button type="button" class="seg-btn" role="tab" data-series="mascot" aria-selected="false">萌宠 IP 14</button>
-          <button type="button" class="seg-btn" role="tab" data-series="symbol" aria-selected="false">品牌几何 8</button>
-        </div>
+        <button id="prefsTriggerBtn" type="button" class="icon-sq-btn" aria-label="打开试玩与导出调校面板" aria-expanded="false" aria-controls="prefsPopover" title="手感调校与图集导出">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" />
+            <circle cx="6" cy="4.5" r="1.6" fill="var(--bg-surface)" />
+            <line x1="2.5" y1="11.5" x2="13.5" y2="11.5" />
+            <circle cx="10.5" cy="11.5" r="1.6" fill="var(--bg-surface)" />
+          </svg>
+        </button>
       </div>
 
-      <!-- Custom Pack Selector Menu Popover -->
-      <div id="packPopover" class="popover" role="listbox" aria-label="选择指针主题包"></div>
-
-      <!-- 2-Column Scrollable Theme Roster -->
-      <div class="theme-scroll">
-        <div id="themeGrid" class="theme-grid" role="listbox" aria-label="指针主题列表"></div>
-      </div>
-
-      <!-- Context-Aware Footer: Web Download/Install vs Native OS Apply -->
-      <div class="rail-footer">
-        <div class="selected-summary">
-          <span>当前选中：<strong id="footerMascotName">Clawd</strong></span>
-          <span id="footerMascotProduct" class="tabular">Claude Code</span>
+      <!-- Preferences Popover -->
+      <div id="prefsPopover" class="popover" role="dialog" aria-label="手感调校与图集导出">
+        <div style="font-size:12.5px;font-weight:660;margin-bottom:8px;">试玩参数与精灵导出</div>
+        <div class="pref-row">
+          <span>移动物理倾角</span>
+          <button id="tiltBtn" type="button" class="toggle-pill" aria-pressed="true">已开启</button>
         </div>
-
-        <!-- Shown on Web (GitHub Pages) -->
-        <div id="webFooterActions" class="cta-row">
-          <button id="openInstallSheetBtn" type="button" class="btn-primary">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8 2.5v7.5" />
-              <polyline points="4.8 7.2 8 10.4 11.2 7.2" />
-              <path d="M3 13h10" />
-            </svg>
-            <span>安装此主题</span>
-          </button>
-          <button id="openWorkshopBtnWeb" type="button" class="btn-secondary">像素工坊</button>
+        <div class="pref-row">
+          <span>试玩靶心红十字</span>
+          <button id="reticleBtn" type="button" class="toggle-pill" aria-pressed="false">已隐藏</button>
         </div>
-
-        <!-- Shown ONLY inside Native Desktop Client (PixCape.app / Tauri) -->
-        <div id="nativeFooterActions" style="display:none;flex-direction:column;gap:6px;">
-          <button id="nativeApplyBtn" type="button" class="btn-primary" style="width:100%;">一键应用到当前系统</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <button id="nativeRestoreBtn" type="button" class="btn-secondary">恢复原厂默认</button>
-            <button id="openWorkshopBtnNative" type="button" class="btn-secondary">像素工坊</button>
-          </div>
+        <div class="pref-row">
+          <span>0.35× 逐帧慢镜</span>
+          <button id="slowMoBtn" type="button" class="toggle-pill" aria-pressed="false">正常速度</button>
+        </div>
+        <div class="pref-row">
+          <span>点击微拟音</span>
+          <button id="soundBtn" type="button" class="toggle-pill" aria-pressed="true">已开启</button>
+        </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:var(--text-muted);">按 [ / ] 快速切换角色</span>
+          <button id="exportPngBtn" type="button" class="toggle-pill">导出 PNG 图集</button>
         </div>
       </div>
-    </aside>
+    </header>
 
-    <!-- Right Area: Authentic Simulated OS Desktop Playground -->
-    <main class="desktop-shell" aria-label="拟真桌面交互游乐场">
-      <!-- Simulated Top OS Menu Bar -->
-      <header class="os-menubar">
-        <div class="menubar-left">
-          <span class="menubar-active-ip" id="menubarIpTitle">Clawd · 终端像素蟹</span>
-          <button id="focusEditorMenuBtn" type="button" class="menubar-item">代码终端</button>
-          <button id="focusCanvasMenuBtn" type="button" class="menubar-item">取色画板</button>
-          <button id="focusLoupeMenuBtn" type="button" class="menubar-item">像素显微镜</button>
-          <button id="triggerSleepMenuBtn" type="button" class="menubar-item">触发休眠彩蛋</button>
+    <!-- Main 2-Zone Studio Body -->
+    <main class="studio-body">
+      <!-- Left: Collectible Pixel Character Gallery -->
+      <section class="gallery-pane" aria-label="像素角色陈列馆">
+        <div class="gallery-meta-bar">
+          <h2 class="gallery-heading tabular" id="gallerySectionTitle">全部主题 (42)</h2>
+          <span class="gallery-hint" id="galleryActionHint">悬停卡片预览动态，点击检视全套 16 态动作</span>
         </div>
 
-        <div class="menubar-right tabular">
-          <span id="lockIndicator" style="display:none;color:var(--danger);font-size:11.5px;font-weight:600;margin-right:4px;">已锁定单态 (Esc 解除)</span>
-          <span class="telemetry-chip">
-            <span class="telemetry-dot"></span>
-            <span id="liveRoleReadout">常规指向 · default</span>
-          </span>
-          <span class="telemetry-chip" id="liveCoordReadout">HS (2, 2)</span>
-        </div>
-      </header>
+        <div id="collectibleGrid" class="collectible-grid" role="listbox" aria-label="主题角色列表"></div>
+      </section>
 
-      <!-- Interactive Desktop Stage (All 16 States Trigger Naturally Here) -->
-      <div id="desktopStage" class="desktop-stage" data-cursor="default">
-        <!-- Draggable Desktop Icons -->
-        <div class="desktop-icons">
-          <button type="button" class="desk-icon" data-desk-open="winEditor" data-cursor="pointer">
-            <span class="desk-icon-glyph" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
-                <polyline points="6.5 8 9 10 6.5 12" />
-                <line x1="10.5" y1="12" x2="13.5" y2="12" />
-              </svg>
-            </span>
-            <span class="desk-icon-label">quickstart.sh</span>
-          </button>
+      <!-- Right: Specimen Inspector, 4x4 Live Matrix & Tactile Feel Dock -->
+      <aside class="inspector-pane" aria-label="角色逐帧显微镜与全状态图鉴">
+        <!-- Section A: Hero Specimen Stage -->
+        <div class="hero-specimen">
+          <div class="loupe-column">
+            <div id="loupeFrame" class="loupe-frame bg-checker">
+              <canvas id="loupeCanvas" width="140" height="140" class="pixelated"></canvas>
+              <button id="surfaceCycleBtn" type="button" class="surface-cycle-btn">棋盘底</button>
+            </div>
+            <div id="filmstrip" class="filmstrip" role="group" aria-label="4 帧动画单步切换"></div>
+          </div>
 
-          <button type="button" class="desk-icon" data-desk-open="winCanvas" data-cursor="pointer">
-            <span class="desk-icon-glyph" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="10" cy="10" r="7" />
-                <circle cx="7.5" cy="8.5" r="1" fill="currentColor" />
-                <circle cx="12.5" cy="8.5" r="1" fill="currentColor" />
-                <circle cx="10" cy="12.5" r="1" fill="currentColor" />
-              </svg>
-            </span>
-            <span class="desk-icon-label">调色画板.px</span>
-          </button>
+          <div class="hero-info">
+            <div class="hero-title-line">
+              <h2 class="hero-name" id="heroName">Clawd</h2>
+              <span class="hero-cn" id="heroCn">终端像素蟹</span>
+            </div>
 
-          <button type="button" class="desk-icon" id="deskWorkshopIcon" data-cursor="pointer">
-            <span class="desk-icon-glyph" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 3.5v13M3.5 10h13" />
-              </svg>
-            </span>
-            <span class="desk-icon-label">导入PNG.cape</span>
-          </button>
+            <div class="hero-meta-tags tabular">
+              <span class="meta-pill" id="heroProduct">Claude Code</span>
+              <span class="meta-pill" id="heroRoleBadge">default · HS(2,2)</span>
+              <span class="meta-pill" id="heroFpsBadge">4 FPS</span>
+            </div>
+
+            <p class="hero-desc" id="heroDesc"></p>
+
+            <div class="apply-bar">
+              <div class="size-seg tabular" role="radiogroup" aria-label="指针应用尺寸">
+                <button type="button" class="size-opt" role="radio" data-pt="32" aria-checked="false">32pt</button>
+                <button type="button" class="size-opt" role="radio" data-pt="40" aria-checked="true">40pt</button>
+                <button type="button" class="size-opt" role="radio" data-pt="48" aria-checked="false">48pt</button>
+              </div>
+
+              <button id="primaryActionBtn" type="button" class="primary-action-btn">安装此主题</button>
+            </div>
+          </div>
         </div>
 
-        <!-- Window 1: Draggable & 4-Direction Resizable Code/Terminal Window -->
-        <section id="winEditor" class="os-window focused" aria-label="代码与终端试玩窗口">
-          <div class="win-titlebar" data-drag-win="winEditor" data-cursor="grab">
-            <div class="win-dots">
-              <span class="win-dot close"></span>
-              <span class="win-dot min"></span>
-              <span class="win-dot max"></span>
-            </div>
-            <span class="win-title">quickstart.sh · 拖拽标题栏移动，拉动右/底边缘缩放窗口</span>
-            <span class="win-badge tabular" id="winEditorSizeBadge">524 × 328</span>
-          </div>
-
-          <div class="editor-tabs">
-            <div class="tab-strip">
-              <button type="button" class="ed-tab active" data-cursor="pointer">install.sh</button>
-              <button type="button" id="lockedFileTab" class="ed-tab locked" data-cursor="not_allowed" title="只读锁定文件：悬停体验禁用态指针">
-                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <rect x="3.5" y="7.5" width="9" height="6" rx="1.5" />
-                  <path d="M5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5" />
-                </svg>
-                <span>prod.lock (只读)</span>
-              </button>
-            </div>
-            <span class="help-chip" data-cursor="help" title="悬停此处体验帮助问号指针 (help)">?</span>
-          </div>
-
-          <div class="editor-body">
-            <textarea id="playgroundCodeArea" class="code-area" data-cursor="text" autocomplete="off" spellcheck="false"># 移入编辑器体验 I-Beam 文本工字梁指针 (text)
-git clone https://github.com/itsSIGI/PixCape.git
-cd PixCape && open ./PixCape.app
-
-# 或通过内置 CLI 秒切任意角色与尺寸：
-./PixCape.app/Contents/MacOS/pixcape-cli apply clawd 40</textarea>
-
-            <div class="editor-toolbar">
-              <div class="sim-actions">
-                <button id="simProgressBtn" type="button" class="mini-btn" data-cursor="pointer">模拟编译 (后台思考)</button>
-                <button id="simWaitBtn" type="button" class="mini-btn" data-cursor="pointer">模拟推理 (全局繁忙)</button>
-                <button id="comboSparkBtn" type="button" class="mini-btn tabular" data-cursor="pointer">连击火花 (0/5)</button>
-              </div>
-              <a href="https://github.com/itsSIGI/PixCape" target="_blank" rel="noopener noreferrer" class="mini-btn" data-cursor="pointer">GitHub ↗</a>
+        <!-- Section B: 4x4 Live Animated 16-State Specimen Matrix -->
+        <div class="matrix-section">
+          <div class="section-bar">
+            <h3 class="section-title">16 态实时动态指针图鉴（点击任一格放大检视）</h3>
+            <div style="display:flex;gap:6px;">
+              <button id="playToggleBtn" type="button" class="toggle-pill" aria-pressed="true">全部动态播放中</button>
+              <button id="lockRoleBtn" type="button" class="toggle-pill" aria-pressed="false">锁定试玩态</button>
             </div>
           </div>
 
-          <!-- Real Edge & Corner Resize Handles -->
-          <div class="rz-e" data-resize-win="winEditor" data-resize-dir="ew" data-cursor="ew_resize"></div>
-          <div class="rz-s" data-resize-win="winEditor" data-resize-dir="ns" data-cursor="ns_resize"></div>
-          <div class="rz-se" data-resize-win="winEditor" data-resize-dir="nwse" data-cursor="nwse_resize"></div>
-          <div class="rz-sw" data-resize-win="winEditor" data-resize-dir="nesw" data-cursor="nesw_resize"></div>
-        </section>
-
-        <!-- Window 2: Color Swatch Picker (crosshair) & Infinite Pan Pad (move) -->
-        <section id="winCanvas" class="os-window" aria-label="像素取色与四向平移画板窗口">
-          <div class="win-titlebar" data-drag-win="winCanvas" data-cursor="grab">
-            <div class="win-dots">
-              <span class="win-dot close"></span>
-              <span class="win-dot min"></span>
-              <span class="win-dot max"></span>
-            </div>
-            <span class="win-title">palette.px · 1px 净空取色准星与画布平移</span>
-            <span class="win-badge tabular" id="sampledHexBadge">#DA7758</span>
-          </div>
-
-          <div class="canvas-body">
-            <div class="swatch-zone">
-              <div class="zone-caption">
-                <span>移入色卡体验精准准星</span>
-                <span class="tabular">crosshair</span>
-              </div>
-              <div id="swatchStrip" class="swatch-strip" data-cursor="crosshair"></div>
-            </div>
-
-            <div class="swatch-zone">
-              <div class="zone-caption">
-                <span>按住拖动体验四向平移</span>
-                <span class="tabular" id="panCoordLabel">move (0, 0)</span>
-              </div>
-              <div id="panPad" class="pan-pad" data-cursor="move">
-                <canvas id="panCanvas" width="210" height="54"></canvas>
-                <span style="position:relative;z-index:1;">按住拖动坐标画板</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Window 3: 8x Pixel Grid Loupe & Frame Stepper -->
-        <section id="winLoupe" class="os-window" aria-label="8倍像素网格显微镜窗口">
-          <div class="win-titlebar" data-drag-win="winLoupe" data-cursor="grab">
-            <div class="win-dots">
-              <span class="win-dot close"></span>
-              <span class="win-dot min"></span>
-              <span class="win-dot max"></span>
-            </div>
-            <span class="win-title">8× 像素网格显微镜</span>
-            <button id="loupeBgBtn" type="button" class="menubar-item" data-cursor="pointer" style="height:22px;font-size:11px;">棋盘底</button>
-          </div>
-
-          <div class="loupe-body">
-            <div class="loupe-top">
-              <div id="loupeStage" class="loupe-stage bg-checker">
-                <canvas id="loupeCanvas" width="144" height="144" class="pixelated"></canvas>
-              </div>
-              <div class="loupe-meta">
-                <div class="loupe-state-name" id="loupeStateTitle">常规指向</div>
-                <div class="loupe-state-desc" id="loupeStateDesc">尖端零漂移，副体微呼吸待机</div>
-                <div class="loupe-specs tabular">
-                  <span class="spec-tag" id="loupeRoleTag">default</span>
-                  <span class="spec-tag" id="loupeHsTag">HS (2,2)</span>
-                  <span class="spec-tag" id="loupeFpsTag">4 FPS</span>
-                </div>
-                <div class="loupe-controls">
-                  <button id="loupePlayBtn" type="button" class="mini-btn" data-cursor="pointer" style="height:24px;padding:0 8px;font-size:11px;">循环中</button>
-                  <button id="loupeLockBtn" type="button" class="mini-btn" data-cursor="pointer" style="height:24px;padding:0 8px;font-size:11px;">锁定此态</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="frameRow" class="frame-row" role="group" aria-label="4 帧动画序列拆解"></div>
-            <div id="loupeMascotNote" style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;"></div>
-          </div>
-        </section>
-
-        <!-- Particle Layer & Live Custom Cursor Actor -->
-        <canvas id="trailCanvas"></canvas>
-        <div id="cursorActor">
-          <img id="cursorSprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIAAAUAAeImBZsAAAAASUVORK5CYII=" width="40" height="40" class="pixelated" alt="" />
-          <div id="hotspotCross" style="display:none;"></div>
+          <div id="stateMatrix" class="state-matrix" role="listbox" aria-label="16 种系统光标状态矩阵"></div>
         </div>
-      </div>
 
-      <!-- Bottom 16-State Quick Dock -->
-      <nav id="stateDock" class="state-dock" aria-label="16 种指针交互状态快捷检视坞"></nav>
+        <!-- Section C: Integrated Tactile Feel Test Dock & Real OS Self-Test Strip -->
+        <div class="feel-pad-section">
+          <div class="section-bar">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="stageModeSimBtn" type="button" class="toggle-pill" aria-pressed="true">试玩触控板</button>
+              <button id="stageModeRealBtn" type="button" class="toggle-pill" aria-pressed="false">真机光标自检</button>
+            </div>
+            <span id="liveFeelReadout" class="tabular" style="font-size:12px;color:var(--text-secondary);">常规指向 · default</span>
+          </div>
+
+          <!-- Tab 1: Simulated Preview Trackpad (Tests any selected theme before applying) -->
+          <div id="feelStage" class="feel-stage" data-cursor="default">
+            <div class="feel-row">
+              <button id="sparkTestBtn" type="button" class="feel-widget tabular" data-cursor="pointer">连击脉冲 (0/5)</button>
+              <input type="text" class="feel-input" data-cursor="text" value="移入此处体验 I-Beam 工字梁输入..." aria-label="测试文本输入光标" autocomplete="off" spellcheck="false" />
+              <button id="grabTestChip" type="button" class="feel-widget" data-cursor="grab">按住抓握 (grab)</button>
+            </div>
+
+            <div class="feel-track-hint">在此触控板区域自由滑动鼠标体验物理倾角，或停驻 3.5 秒触发静止打盹</div>
+
+            <div class="feel-row" style="justify-content:space-between;">
+              <div class="resize-pill-group">
+                <span class="rz-zone" data-cursor="ew_resize">↔ 横向</span>
+                <span class="rz-zone" data-cursor="ns_resize">↕ 纵向</span>
+                <span class="rz-zone" data-cursor="nwse_resize">↖↘ 对角</span>
+                <span class="rz-zone" data-cursor="move">✥ 平移</span>
+              </div>
+
+              <div id="miniSwatchBar" class="swatch-mini-bar" data-cursor="crosshair" title="1px 净空准星取色"></div>
+
+              <button id="denyTestBtn" type="button" class="feel-widget" data-cursor="not_allowed" style="color:var(--text-muted);padding:0 9px;">禁区</button>
+              <button id="sleepTestBtn" type="button" class="feel-widget" data-cursor="help" style="padding:0 9px;">打盹 Zzz</button>
+            </div>
+
+            <canvas id="trailCanvas"></canvas>
+            <div id="cursorActor">
+              <img id="cursorSprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIAAAUAAeImBZsAAAAASUVORK5CYII=" width="40" height="40" class="pixelated" alt="" />
+              <div id="hotspotCross" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Real Hardware OS Cursor Self-Test Strip (NO cursor:none, verifies live WindowServer / OS slots) -->
+          <div id="realOsStage" class="feel-stage" style="display:none;">
+            <div class="feel-row">
+              <span class="feel-widget" style="cursor:pointer;">链接 pointer</span>
+              <input type="text" class="feel-input" style="cursor:text;" value="真机系统输入光标 I-Beam" aria-label="真机系统输入光标验证" autocomplete="off" spellcheck="false" />
+              <span class="feel-widget" style="cursor:grab;">抓手 grab</span>
+              <span class="feel-widget" style="cursor:crosshair;">准星 crosshair</span>
+            </div>
+
+            <div class="feel-row" style="justify-content:space-between;">
+              <div class="resize-pill-group">
+                <span class="rz-zone" style="cursor:ew-resize;">↔ 横向拉伸</span>
+                <span class="rz-zone" style="cursor:ns-resize;">↕ 纵向拉伸</span>
+                <span class="rz-zone" style="cursor:nwse-resize;">↖↘ 对角缩放</span>
+                <span class="rz-zone" style="cursor:not-allowed;">禁区阻断</span>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="toggle-pill" data-os-preview="wait" style="cursor:wait;">真机繁忙 wait</button>
+                <button type="button" class="toggle-pill" data-os-preview="progress" style="cursor:progress;">真机思考 progress</button>
+                <button type="button" class="toggle-pill" data-os-preview="help" style="cursor:help;">真机帮助 help</button>
+                <button type="button" class="toggle-pill" data-os-preview="sleep" style="cursor:pointer;">真机打盹 sleep</button>
+              </div>
+            </div>
+
+            <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.45;">
+              客户端后台驻留时，全桌面真实点击自动触发按下脉冲与像素爆点，静止 4 秒自动打盹；繁忙与帮助由应用按需调用，点击右侧四枚按钮可在真机光标上直接实测 2.4 秒。
+            </div>
+          </div>
+        </div>
+      </aside>
     </main>
   </div>
 
-  <!-- Modal Sheet 1: Clean Cross-Platform Install & Download Guide -->
+  <!-- Modal 1: Cross-Platform Install & Download Sheet (Web Mode) -->
   <div id="installSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
     <div class="sheet-dialog">
       <div class="sheet-head">
-        <h2 class="sheet-title" id="installSheetTitle">安装当前主题到你的电脑</h2>
-        <button type="button" class="icon-btn" data-close-sheet="installSheet" aria-label="关闭安装指南">
+        <h2 class="sheet-title" id="installSheetTitle">安装当前指针主题</h2>
+        <button type="button" class="icon-sq-btn" data-close-sheet="installSheet" aria-label="关闭安装窗口">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
         </button>
       </div>
       <div class="sheet-body">
-        <div class="os-switch" id="osSwitchTabs" role="tablist" aria-label="选择目标操作系统">
-          <button type="button" class="btn-secondary" data-os="macos" aria-selected="true">macOS</button>
-          <button type="button" class="btn-secondary" data-os="windows" aria-selected="false">Windows 10/11</button>
-          <button type="button" class="btn-secondary" data-os="linux" aria-selected="false">Linux Xcursor</button>
-          <button type="button" class="btn-secondary" data-os="web" aria-selected="false">Web CSS</button>
+        <div class="os-tabs" id="osTabs" role="tablist" aria-label="选择操作系统">
+          <button type="button" class="ctrl-btn" data-os="macos" aria-selected="true">macOS</button>
+          <button type="button" class="ctrl-btn" data-os="windows" aria-selected="false">Windows</button>
+          <button type="button" class="ctrl-btn" data-os="linux" aria-selected="false">Linux</button>
+          <button type="button" class="ctrl-btn" data-os="web" aria-selected="false">Web CSS</button>
         </div>
-
-        <div id="osGuideHint" style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;"></div>
-
-        <div class="cmd-block tabular">
+        <div id="osGuideText" style="font-size:13px;color:var(--text-secondary);line-height:1.55;"></div>
+        <div class="cmd-box tabular">
           <code id="installCmdCode" style="white-space:nowrap;">open ./PixCape.app</code>
-          <button id="copyInstallCmdBtn" type="button" class="toggle-pill" style="flex-shrink:0;background:#2a303c;color:#f8fafc;border-color:#3b4354;">复制命令</button>
+          <button id="copyCmdBtn" type="button" class="toggle-pill" style="background:#262f42;color:#f8fafc;border-color:#3b4963;flex-shrink:0;">复制命令</button>
         </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;">
-          <span style="font-size:12.5px;color:var(--text-muted);">全部 22 款四端预编译包均开源在仓库 dist/ 目录</span>
-          <a href="https://github.com/itsSIGI/PixCape" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;height:32px;">前往 GitHub 下载仓库 ↗</a>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span style="font-size:12.5px;color:var(--text-muted);">推荐直接下载桌面端一键换肤与随时还原原厂</span>
+          <a href="https://github.com/itsSIGI/PixCape/releases" target="_blank" rel="noopener noreferrer" class="primary-action-btn" style="flex:0 0 auto;text-decoration:none;height:32px;">前往 Releases 下载 ↗</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Sheet 2: Custom PNG Importer & Dual-Outline Hotspot Workshop -->
-  <div id="workshopSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="workshopSheetTitle">
+  <!-- Modal 2: Custom PNG Pixel Workshop -->
+  <div id="workshopSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="workshopTitle">
     <div class="sheet-dialog">
       <div class="sheet-head">
-        <h2 class="sheet-title" id="workshopSheetTitle">PixCape 像素工坊 · 自定义 PNG 描边与热点校准</h2>
-        <button type="button" class="icon-btn" data-close-sheet="workshopSheet" aria-label="关闭像素工坊">
+        <h2 class="sheet-title" id="workshopTitle">PixCape 像素工坊 · 导入 PNG 自动双层护边与校准靶心</h2>
+        <button type="button" class="icon-sq-btn" data-close-sheet="workshopSheet" aria-label="关闭像素工坊">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
         </button>
       </div>
       <div class="sheet-body">
-        <div class="workshop-grid">
+        <div class="workshop-layout">
           <div>
-            <div id="calibPad" class="calib-pad loupe-stage bg-checker" title="点击网格任意像素直接设定红色 Hotspot 点击靶心">
+            <div id="calibPad" class="loupe-frame bg-checker" style="width:160px;height:160px;cursor:crosshair;" title="点击网格设定红色 Hotspot 点击判定点">
               <canvas id="calibCanvas" width="160" height="160" class="pixelated"></canvas>
             </div>
-            <div id="calibCoordText" class="tabular" style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;text-align:center;">
-              点击靶心: (2, 2) px
+            <div id="calibReadout" class="tabular" style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;text-align:center;">
+              Hotspot: (2, 2) px
             </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:11px;">
-            <p style="margin:0;font-size:13.5px;color:var(--text-secondary);line-height:1.55;">
-              上传任意透明背景 PNG（游戏、动漫、潮玩或自绘角色），自动补齐 <strong>1px 深墨线 + 1px 亮白反差环</strong>，在黑底终端与白底文档均不吞边。
+            <p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.55;">
+              导入任意透明 PNG（游戏、动漫、潮玩或自绘像素图标），自动生成 <strong>1px 深墨线 + 1px 亮白光晕</strong>，深浅桌面背景均清晰锐利。
             </p>
-
             <div style="display:flex;gap:8px;align-items:center;">
-              <label class="btn-secondary" style="cursor:pointer;height:32px;">
-                <span>选择本地 PNG...</span>
-                <input id="customPngInput" type="file" accept="image/png,image/webp,image/gif" style="display:none;" />
+              <label class="ctrl-btn" style="cursor:pointer;">
+                <span>选择 PNG 图标...</span>
+                <input id="customFileInput" type="file" accept="image/png,image/webp,image/gif" style="display:none;" />
               </label>
-              <input id="customNameField" type="text" value="MyCape" maxlength="20" aria-label="自定义指针主题名称" autocomplete="off" spellcheck="false" style="flex:1;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-win-subtle);" />
+              <input id="customNameInput" type="text" value="MyCape" maxlength="20" aria-label="自定义主题名" autocomplete="off" spellcheck="false" style="flex:1;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-recessed);" />
             </div>
-
             <div class="pref-row" style="padding:2px 0;">
               <span>自动双层反差护边 (1px 墨 + 1px 白)</span>
-              <button id="outlineSwitchBtn" type="button" class="toggle-pill" aria-pressed="true">已开启</button>
+              <button id="outlineToggleBtn" type="button" class="toggle-pill" aria-pressed="true">已开启</button>
             </div>
-
             <div style="display:flex;gap:8px;padding-top:4px;">
-              <button id="addCustomToDrawerBtn" type="button" class="btn-primary" style="flex:1;">加入抽屉并在桌面试玩</button>
-              <button id="applyCustomNativeBtn" type="button" class="btn-secondary" style="display:none;">直接应用到系统</button>
+              <button id="saveCustomBtn" type="button" class="primary-action-btn">加入陈列馆并预览</button>
+              <button id="applyCustomDirectBtn" type="button" class="ctrl-btn" style="display:none;">直接应用到系统</button>
             </div>
           </div>
         </div>
@@ -1663,7 +1291,7 @@ cd PixCape && open ./PixCape.app
     </div>
   </div>
 
-  <div id="toastNotice" class="toast" role="status" aria-live="polite"></div>
+  <div id="toastBar" class="toast" role="status" aria-live="polite"></div>
 
   <script>
   __CURSOR_PACK_DATA__
@@ -1676,9 +1304,7 @@ cd PixCape && open ./PixCape.app
     const states = DATA.states;
     const stateMap = Object.fromEntries(states.map(s => [s.id, s]));
 
-    // -----------------------------------------------------------------------
-    // Native Runtime Bridge (Tauri v2 / macOS WKWebView / Pure Web)
-    // -----------------------------------------------------------------------
+    // Native Bridge (Tauri v2 / macOS WKWebView / Web)
     const Bridge = {
       mode: "web",
       callbacks: {},
@@ -1699,11 +1325,8 @@ cd PixCape && open ./PixCape.app
           this.callbacks[id] = resolve;
           window.webkit.messageHandlers.pixCape.postMessage({ id, action, ...payload });
           setTimeout(() => {
-            if (this.callbacks[id]) {
-              delete this.callbacks[id];
-              resolve({ ok: false, message: "原生调用超时" });
-            }
-          }, 5000);
+            if (this.callbacks[id]) { delete this.callbacks[id]; resolve({ ok: false, message: "原生调用超时" }); }
+          }, 95000);
         });
       },
       async getStatus() {
@@ -1711,6 +1334,30 @@ cd PixCape && open ./PixCape.app
         if (this.mode === "tauri") return await window.__TAURI__.core.invoke("get_system_status");
         if (this.mode === "macos-wk") return await this.callMacWK("get_system_status");
         return { platform: "web", activeTheme: null, cursorSize: 40, nativeSupported: false };
+      },
+      async getOtaPatch() {
+        this.detect();
+        if (this.mode === "tauri") return await window.__TAURI__.core.invoke("get_ota_patch");
+        if (this.mode === "macos-wk") return await this.callMacWK("get_ota_patch");
+        return { hasPatch: false };
+      },
+      async checkUpdates() {
+        this.detect();
+        if (this.mode === "tauri") return await window.__TAURI__.core.invoke("check_for_updates");
+        if (this.mode === "macos-wk") return await this.callMacWK("check_for_updates");
+        return { ok: false, webOnly: true };
+      },
+      async syncOtaThemes() {
+        this.detect();
+        if (this.mode === "tauri") return await window.__TAURI__.core.invoke("sync_ota_themes");
+        if (this.mode === "macos-wk") return await this.callMacWK("sync_ota_themes");
+        return { ok: false, webOnly: true };
+      },
+      async installAppUpdate(downloadUrl) {
+        this.detect();
+        if (this.mode === "tauri") return await window.__TAURI__.core.invoke("install_app_update", { downloadUrl });
+        if (this.mode === "macos-wk") return await this.callMacWK("install_app_update", { downloadUrl });
+        return { ok: false, webOnly: true };
       },
       async applyTheme(themeId, cursorSize) {
         this.detect();
@@ -1730,68 +1377,87 @@ cd PixCape && open ./PixCape.app
         if (this.mode === "macos-wk") return await this.callMacWK("restore_default_cursors");
         return { ok: false, webOnly: true };
       },
+      async setLiveFx(enabled) {
+        this.detect();
+        if (this.mode === "tauri") return await window.__TAURI__.core.invoke("set_live_fx_enabled", { enabled });
+        if (this.mode === "macos-wk") return await this.callMacWK("set_live_fx_enabled", { enabled });
+        return { ok: false, webOnly: true };
+      },
+      setFeelStageHover(hovering) {
+        this.detect();
+        if (this.mode === "tauri") {
+          window.__TAURI__.core.invoke("set_feel_stage_hover", { hovering }).catch(() => {});
+        } else if (this.mode === "macos-wk") {
+          window.webkit.messageHandlers.pixCape.postMessage({ id: "", action: "set_feel_stage_hover", hovering: Boolean(hovering) });
+        }
+      },
+      async previewRole(roleId, durationSec = 2.4) {
+        this.detect();
+        if (this.mode === "tauri") return await window.__TAURI__.core.invoke("preview_cursor_role", { roleId, durationSec });
+        if (this.mode === "macos-wk") return await this.callMacWK("preview_cursor_role", { roleId, durationSec });
+        return { ok: false, webOnly: true };
+      },
     };
 
     window.__onPixCapeNativeReply = (id, payload) => {
       const fn = Bridge.callbacks[id];
       if (fn) { delete Bridge.callbacks[id]; fn(payload); }
     };
-    window.__onPixCapeMenuChanged = (st) => syncNativeRuntimeUI(st);
+    window.__onPixCapeMenuChanged = (st) => syncRuntimeUI(st);
 
-    // Preload all 64x64 sprite frames
     const preloaded = {};
     function preloadMascot(m) {
       preloaded[m.id] = {};
       for (const s of states) {
-        preloaded[m.id][s.id] = DATA.frames2x[m.id][s.id].map(url => {
-          const img = new Image();
-          img.src = url;
-          return img;
+        preloaded[m.id][s.id] = DATA.frames2x[m.id][s.id].map(src => {
+          const im = new Image();
+          im.src = src;
+          return im;
         });
       }
     }
     mascots.forEach(preloadMascot);
 
-    const state = {
+    const app = {
       packKey: "all",
       seriesKey: "all",
       mascotId: "clawd",
+      hoveredCardId: null,
       appliedTheme: null,
       nativeMode: false,
+      platform: "web",
+      appVersion: "0.2.0",
+      pendingAppUpdateUrl: "",
+      pendingAppVersion: "",
+      pendingOtaCount: 0,
+      checkingUpdate: false,
+      liveFxEnabled: true,
       osTab: "macos",
-      dark: false,
-      inspectedStateId: "default",
-      lockedStateId: null,
-      hoverStateId: "default",
-      timedState: null,
-      timedUntil: 0,
+      dark: true,
+      inspectedRole: "default",
+      lockedRole: null,
+      hoverRole: "default",
       clicking: false,
       clickAt: 0,
+      grabbingPad: false,
       sleeping: false,
       lastMoveAt: performance.now(),
-      scaleIdx: 1,
-      scales: [
-        { mult: 1, px: 32, label: "1× (32pt)" },
-        { mult: 1.25, px: 40, label: "1.25× (40pt)" },
-        { mult: 1.5, px: 48, label: "1.5× (48pt)" },
-      ],
+      ptSize: 40,
       tilt: true,
-      showHotspot: false,
+      reticle: false,
       slowMo: false,
       sound: true,
-      loupePlaying: true,
+      playing: true,
       manualFrame: 0,
       loupeBgIdx: 0,
       inStage: false,
-      mx: 260,
-      my: 190,
+      mx: 120,
+      my: 60,
       vx: 0,
       tiltDeg: 0,
       particles: [],
       combo: 0,
       lastComboAt: 0,
-      topZ: 20,
-      // Custom Workshop
       customImg: null,
       customDataUrl: null,
       customHx: 2,
@@ -1801,17 +1467,16 @@ cd PixCape && open ./PixCape.app
 
     let toastTimer = null;
     function toast(msg) {
-      const el = document.getElementById("toastNotice");
-      el.textContent = msg;
-      el.classList.add("visible");
+      const bar = document.getElementById("toastBar");
+      bar.textContent = msg;
+      bar.classList.add("visible");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("visible"), 2800);
+      toastTimer = setTimeout(() => bar.classList.remove("visible"), 2600);
     }
 
-    // Sound synthesizer
     let audioCtx = null;
-    function playTone(kind) {
-      if (!state.sound) return;
+    function playTick(kind) {
+      if (!app.sound) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
@@ -1825,7 +1490,7 @@ cd PixCape && open ./PixCape.app
           g.gain.setValueAtTime(0.045, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
         } else {
-          const idx = Math.max(0, mascots.findIndex(m => m.id === state.mascotId));
+          const idx = Math.max(0, mascots.findIndex(m => m.id === app.mascotId));
           const base = 460 + (idx % 7) * 48;
           osc.type = "triangle";
           osc.frequency.setValueAtTime(base, t);
@@ -1839,24 +1504,17 @@ cd PixCape && open ./PixCape.app
       } catch (_) {}
     }
 
-    // -----------------------------------------------------------------------
-    // Unified Popover & Modal Dismissal System (Outside click / Esc / Blur)
-    // -----------------------------------------------------------------------
+    // Popover & Modal Dismissal (Outside click / Esc / Blur)
     const prefsPopover = document.getElementById("prefsPopover");
     const prefsTriggerBtn = document.getElementById("prefsTriggerBtn");
-    const packPopover = document.getElementById("packPopover");
-    const packTriggerBtn = document.getElementById("packTriggerBtn");
     const installSheet = document.getElementById("installSheet");
     const workshopSheet = document.getElementById("workshopSheet");
 
-    function closeAllPopovers() {
+    function closePopovers() {
       prefsPopover.classList.remove("open");
       prefsTriggerBtn.setAttribute("aria-expanded", "false");
-      packPopover.classList.remove("open");
-      packTriggerBtn.setAttribute("aria-expanded", "false");
     }
-
-    function closeAllSheets() {
+    function closeSheets() {
       installSheet.classList.remove("open");
       workshopSheet.classList.remove("open");
     }
@@ -1864,729 +1522,518 @@ cd PixCape && open ./PixCape.app
     prefsTriggerBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = !prefsPopover.classList.contains("open");
-      closeAllPopovers();
+      closePopovers();
       if (willOpen) {
         prefsPopover.classList.add("open");
         prefsTriggerBtn.setAttribute("aria-expanded", "true");
       }
     });
 
-    packTriggerBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const willOpen = !packPopover.classList.contains("open");
-      closeAllPopovers();
-      if (willOpen) {
-        renderPackMenu();
-        packPopover.classList.add("open");
-        packTriggerBtn.setAttribute("aria-expanded", "true");
-      }
-    });
-
     document.addEventListener("pointerdown", (e) => {
-      if (prefsPopover.classList.contains("open") && !prefsPopover.contains(e.target) && !prefsTriggerBtn.contains(e.target)) {
-        closeAllPopovers();
-      }
-      if (packPopover.classList.contains("open") && !packPopover.contains(e.target) && !packTriggerBtn.contains(e.target)) {
-        closeAllPopovers();
-      }
+      if (prefsPopover.classList.contains("open") && !prefsPopover.contains(e.target) && !prefsTriggerBtn.contains(e.target)) closePopovers();
     });
 
-    [installSheet, workshopSheet].forEach(backdrop => {
-      backdrop.addEventListener("pointerdown", (e) => {
-        if (e.target === backdrop) backdrop.classList.remove("open");
-      });
+    [installSheet, workshopSheet].forEach(sh => {
+      sh.addEventListener("pointerdown", (e) => { if (e.target === sh) sh.classList.remove("open"); });
     });
-
     document.querySelectorAll("[data-close-sheet]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById(btn.getAttribute("data-close-sheet")).classList.remove("open");
-      });
+      btn.addEventListener("click", () => document.getElementById(btn.getAttribute("data-close-sheet")).classList.remove("open"));
     });
+    window.addEventListener("blur", () => closePopovers());
 
-    window.addEventListener("blur", () => closeAllPopovers());
-
-    // -----------------------------------------------------------------------
-    // Theme Drawer, Pack Switcher & 16-State Dock Rendering
-    // -----------------------------------------------------------------------
+    // Runtime Synchronization (Web vs Native Desktop App)
     function currentMascot() {
-      return mascots.find(m => m.id === state.mascotId) || mascots[0];
+      return mascots.find(m => m.id === app.mascotId) || mascots[0];
     }
 
-    function syncNativeRuntimeUI(st) {
-      state.nativeMode = Boolean(st && st.nativeSupported);
-      state.appliedTheme = (st && st.activeTheme) || null;
-      document.getElementById("webFooterActions").style.display = state.nativeMode ? "none" : "grid";
-      document.getElementById("nativeFooterActions").style.display = state.nativeMode ? "flex" : "none";
-      document.getElementById("applyCustomNativeBtn").style.display = state.nativeMode ? "inline-flex" : "none";
-
-      const badge = document.getElementById("runtimeBadge");
-      if (state.nativeMode) {
-        const activeM = mascots.find(m => m.id === state.appliedTheme);
-        badge.textContent = activeM ? `系统已生效: ${activeM.name}` : "客户端就绪 · 原厂默认指针";
+    function syncPrimaryActionButton() {
+      const btn = document.getElementById("primaryActionBtn");
+      if (app.nativeMode) {
+        const isCurrent = app.appliedTheme === app.mascotId;
+        btn.textContent = isCurrent ? `当前系统生效中 (${app.ptSize}pt) · 点击刷新` : `应用到当前系统 (${app.ptSize}pt)`;
       } else {
-        badge.textContent = "桌面交互游乐场";
+        btn.textContent = "获取 / 安装此主题";
       }
-      renderThemeGrid();
     }
 
-    function renderPackMenu() {
-      packPopover.innerHTML = "";
-      const aiCount = mascots.filter(m => (m.pack || "ai_icons") === "ai_icons").length;
-      const customCount = mascots.filter(m => m.pack === "custom_local").length;
-      const options = [
-        { key: "all", title: `全部已装主题包 (${mascots.length})`, desc: "浏览当前已安装的官方与自定义指针主题", action: "filter" },
-        { key: "ai_icons", title: `AI & Agents 首发包 (${aiCount})`, desc: "14 款官方萌宠 IP + 8 款 2026 极简品牌几何动态符号", action: "filter" },
-        { key: "custom_local", title: `我的自定义主题 (${customCount})`, desc: "本地通过像素工坊导入校准的个人专属主题", action: customCount > 0 ? "filter" : "workshop" },
-        ...packs.filter(p => p.status === "slot").map(p => ({
-          key: p.id,
-          title: `+ ${p.name} (扩展主题槽)`,
-          desc: p.desc,
-          action: "workshop",
-        })),
-      ];
+    function syncRuntimeUI(st) {
+      app.nativeMode = Boolean(st && st.nativeSupported);
+      app.platform = (st && st.platform) || "web";
+      if (st && st.version) app.appVersion = st.version;
+      app.appliedTheme = (st && st.activeTheme) || null;
+      if (st && typeof st.liveFxEnabled === "boolean") app.liveFxEnabled = st.liveFxEnabled;
+      if (st && st.cursorSize) setPtSize(Math.round(st.cursorSize));
 
-      options.forEach(opt => {
+      const fxBtn = document.getElementById("nativeLiveFxBtn");
+      const updBtn = document.getElementById("nativeUpdateBtn");
+      const restoreBtn = document.getElementById("nativeRestoreTopBtn");
+      const dlLink = document.getElementById("webDownloadClientLink");
+      const directCustomBtn = document.getElementById("applyCustomDirectBtn");
+      const hint = document.getElementById("galleryActionHint");
+
+      if (app.nativeMode) {
+        updBtn.style.display = "inline-flex";
+        restoreBtn.style.display = "inline-flex";
+        fxBtn.style.display = app.platform === "macos" ? "inline-flex" : "none";
+        fxBtn.setAttribute("aria-pressed", String(app.liveFxEnabled));
+        fxBtn.textContent = app.liveFxEnabled ? "全局特效: 开" : "全局特效: 关";
+        dlLink.style.display = "none";
+        directCustomBtn.style.display = "inline-flex";
+        hint.textContent = "单击检视全套 16 态，双击卡片直接全局换肤";
+      } else {
+        fxBtn.style.display = "none";
+        updBtn.style.display = "none";
+        restoreBtn.style.display = "none";
+        dlLink.style.display = "inline-flex";
+        directCustomBtn.style.display = "none";
+        hint.textContent = "悬停卡片预览动态，点击检视全套 16 态逐帧图鉴";
+      }
+      syncPrimaryActionButton();
+      renderCollectibleGrid();
+    }
+
+    function scopedMascots() {
+      return mascots;
+    }
+
+    function filterByTabKey(list, key) {
+      if (key === "all") return list;
+      if (key === "trendy_ip") return list.filter(m => m.pack === "trendy_ip");
+      if (key === "custom_local") return list.filter(m => m.pack === "custom_local");
+      if (key === "ai_mascot") return list.filter(m => (m.pack || "ai_icons") === "ai_icons" && m.series === "mascot");
+      if (key === "ai_symbol") return list.filter(m => (m.pack || "ai_icons") === "ai_icons" && m.series === "symbol");
+      return list.filter(m => m.series === key);
+    }
+
+    const SERIES_TITLES = {
+      all: "全部主题",
+      trendy_ip: "热门 IP",
+      ai_mascot: "AI 形象",
+      ai_symbol: "品牌图标",
+      custom_local: "自定义主题",
+    };
+
+    function syncGalleryHeading() {
+      const list = filterByTabKey(scopedMascots(), app.seriesKey);
+      const title = SERIES_TITLES[app.seriesKey] || "全部主题";
+      document.getElementById("gallerySectionTitle").textContent = `${title} (${list.length})`;
+    }
+
+    function renderSeriesTabs() {
+      const bar = document.getElementById("seriesTabsBar");
+      bar.innerHTML = "";
+      const list = scopedMascots();
+      const defs = [
+        { key: "all", label: "全部" },
+        { key: "trendy_ip", label: "热门 IP" },
+        { key: "ai_mascot", label: "AI 形象" },
+        { key: "ai_symbol", label: "品牌图标" },
+      ];
+      if (list.some(m => m.pack === "custom_local")) {
+        defs.push({ key: "custom_local", label: "自定义" });
+      }
+      if (!defs.some(d => d.key === app.seriesKey)) app.seriesKey = "all";
+
+      defs.forEach(d => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.role = "option";
-        btn.className = "pack-option";
-        btn.setAttribute("aria-selected", String(opt.action === "filter" && state.packKey === opt.key));
-        btn.innerHTML = `
-          <span class="pack-opt-head"><span>${opt.title}</span></span>
-          <span class="pack-opt-desc">${opt.desc}</span>
-        `;
+        btn.className = "series-tab";
+        btn.role = "tab";
+        btn.setAttribute("data-series", d.key);
+        btn.setAttribute("aria-selected", String(app.seriesKey === d.key));
+        btn.textContent = d.label;
         btn.addEventListener("click", () => {
-          closeAllPopovers();
-          if (opt.action === "workshop") {
-            openWorkshop();
-            toast("上传任意游戏、动漫或自绘透明 PNG 即可创建你的新主题包");
-            return;
-          }
-          state.packKey = opt.key;
-          document.getElementById("currentPackLabel").textContent = opt.title;
-          renderSeriesCounts();
-          renderThemeGrid();
+          app.seriesKey = d.key;
+          renderSeriesTabs();
+          renderCollectibleGrid();
         });
-        packPopover.appendChild(btn);
+        bar.appendChild(btn);
       });
+      syncGalleryHeading();
     }
 
-    function scopedMascotsByPack() {
-      return mascots.filter(m => state.packKey === "all" || (m.pack || "ai_icons") === state.packKey);
-    }
-
-    function renderSeriesCounts() {
-      const list = scopedMascotsByPack();
-      const mCnt = list.filter(m => m.series === "mascot").length;
-      const sCnt = list.filter(m => m.series === "symbol").length;
-      const labels = { all: `全部 ${list.length}`, mascot: `萌宠 IP ${mCnt}`, symbol: `品牌几何 ${sCnt}` };
-      document.querySelectorAll(".seg-btn[data-series]").forEach(btn => {
-        const k = btn.getAttribute("data-series");
-        btn.textContent = labels[k];
-        btn.setAttribute("aria-selected", String(state.seriesKey === k));
-      });
-    }
-
-    document.querySelectorAll(".seg-btn[data-series]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.seriesKey = btn.getAttribute("data-series");
-        renderSeriesCounts();
-        renderThemeGrid();
-      });
-    });
-
-    function renderThemeGrid() {
-      const grid = document.getElementById("themeGrid");
+    function renderCollectibleGrid() {
+      const grid = document.getElementById("collectibleGrid");
       grid.innerHTML = "";
-      const list = scopedMascotsByPack().filter(m => state.seriesKey === "all" || m.series === state.seriesKey);
+      const list = filterByTabKey(scopedMascots(), app.seriesKey);
       list.forEach(m => {
         const card = document.createElement("button");
         card.type = "button";
         card.role = "option";
-        card.className = "theme-card";
-        card.setAttribute("aria-selected", String(m.id === state.mascotId));
-        const isLive = state.appliedTheme === m.id;
+        card.className = "specimen-card";
+        card.setAttribute("data-card-id", m.id);
+        card.setAttribute("aria-selected", String(m.id === app.mascotId));
+        const isLive = app.appliedTheme === m.id;
+        const imgCls = m.renderStyle === "sticker" ? "" : "pixelated";
+        const chips = (m.palette || []).slice(0, 3).map(c => `<span class="p-chip" style="background:${c};"></span>`).join("");
+        const cleanProd = (m.product || "").replace(/\s*\([^)]*\)\s*$/, "");
+        const subText = (!cleanProd || cleanProd === m.cn_name)
+          ? `${m.cn_name} · ${m.kind}`
+          : `${m.cn_name} · ${cleanProd}`;
+
         card.innerHTML = `
-          ${isLive ? '<span class="os-live-dot" title="当前系统已激活"></span>' : ""}
-          <span class="theme-sprite-box">
-            <img src="${DATA.frames2x[m.id].default[0]}" width="26" height="26" class="pixelated" alt="" />
-          </span>
-          <span class="theme-text">
-            <span class="theme-title">${m.name}</span>
-            <span class="theme-caption">${m.cn_name}</span>
-          </span>
+          <div class="card-top-row">
+            <div class="pixel-pedestal">
+              <img data-card-sprite="${m.id}" src="${DATA.frames2x[m.id].default[0]}" width="42" height="42" class="${imgCls}" alt="" />
+            </div>
+            ${isLive ? '<span class="card-active-pill">生效中</span>' : `<div class="palette-chips">${chips}</div>`}
+          </div>
+          <div class="card-meta">
+            <span class="card-name">${m.name}</span>
+            <span class="card-subline">${subText}</span>
+          </div>
         `;
+        card.addEventListener("pointerenter", () => { app.hoveredCardId = m.id; });
+        card.addEventListener("pointerleave", () => {
+          if (app.hoveredCardId === m.id) app.hoveredCardId = null;
+          const imgEl = card.querySelector("[data-card-sprite]");
+          if (imgEl && m.id !== app.mascotId) imgEl.src = DATA.frames2x[m.id].default[0];
+        });
         card.addEventListener("click", () => selectMascot(m.id));
         card.addEventListener("dblclick", () => {
-          if (state.nativeMode) triggerNativeApply();
+          selectMascot(m.id);
+          if (app.nativeMode) triggerNativeApply();
           else openInstallSheet();
         });
         grid.appendChild(card);
       });
     }
 
-    function renderSwatches(m) {
-      const strip = document.getElementById("swatchStrip");
-      strip.innerHTML = "";
-      const colors = [...(m.palette || []), "#181B22", "#F8FAFC"].slice(0, 6);
-      document.getElementById("sampledHexBadge").textContent = colors[0];
-      colors.forEach(hex => {
+    function renderStateMatrix() {
+      const box = document.getElementById("stateMatrix");
+      box.innerHTML = "";
+      const imgCls = currentMascot().renderStyle === "sticker" ? "" : "pixelated";
+      states.forEach(s => {
         const cell = document.createElement("button");
         cell.type = "button";
-        cell.style.background = hex;
-        cell.style.border = "none";
-        cell.style.padding = "0";
-        cell.setAttribute("aria-label", `吸取颜色 ${hex}`);
-        cell.setAttribute("data-cursor", "crosshair");
+        cell.role = "option";
+        cell.className = "matrix-cell" + (s.id === app.inspectedRole ? " selected" : "");
+        cell.setAttribute("data-matrix-role", s.id);
+        cell.innerHTML = `
+          <img data-matrix-img="${s.id}" src="${DATA.frames2x[app.mascotId][s.id][0]}" width="28" height="28" class="${imgCls}" alt="" />
+          <span class="matrix-cell-text">
+            <span class="m-state-cn">${s.name}</span>
+            <span class="m-state-id">${s.css}</span>
+          </span>
+        `;
         cell.addEventListener("click", () => {
-          document.getElementById("sampledHexBadge").textContent = hex.toUpperCase();
-          navigator.clipboard && navigator.clipboard.writeText(hex.toUpperCase()).catch(() => {});
-          toast(`准星已取色 ${hex.toUpperCase()}`);
+          app.inspectedRole = s.id;
+          if (app.lockedRole) app.lockedRole = s.id;
+          syncHeroMeta();
+          renderStateMatrix();
         });
-        strip.appendChild(cell);
+        box.appendChild(cell);
       });
     }
 
-    function renderStateDock() {
-      const dock = document.getElementById("stateDock");
-      dock.innerHTML = "";
-      states.forEach(s => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "dock-item" + (s.id === state.inspectedStateId ? " selected" : "");
-        btn.setAttribute("data-cursor", "pointer");
-        btn.title = `点击在显微镜检视「${s.name} (${s.css})」，再次点击可全局锁定此状态`;
-        btn.innerHTML = `
-          <img src="${DATA.frames2x[state.mascotId][s.id][0]}" width="28" height="28" class="pixelated" alt="" />
-          <span class="dock-item-label">${s.name}</span>
-        `;
-        btn.addEventListener("click", () => {
-          if (state.inspectedStateId === s.id) {
-            state.lockedStateId = state.lockedStateId === s.id ? null : s.id;
-            syncLockUI();
-          } else {
-            state.inspectedStateId = s.id;
-            if (state.lockedStateId) state.lockedStateId = s.id;
-          }
-          syncLoupeMeta();
-          renderStateDock();
-        });
-        dock.appendChild(btn);
-      });
-    }
-
-    function renderFrameRow() {
-      const row = document.getElementById("frameRow");
-      row.innerHTML = "";
-      const frames = DATA.frames2x[state.mascotId][state.inspectedStateId];
+    function renderFilmstrip() {
+      const strip = document.getElementById("filmstrip");
+      strip.innerHTML = "";
+      const imgCls = currentMascot().renderStyle === "sticker" ? "" : "pixelated";
+      const frames = DATA.frames2x[app.mascotId][app.inspectedRole];
       for (let i = 0; i < 4; i++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "frame-cell tabular" + (!state.loupePlaying && state.manualFrame === i ? " active" : "");
-        btn.setAttribute("data-cursor", "pointer");
-        btn.innerHTML = `
-          <img src="${frames[i]}" width="24" height="24" class="pixelated" alt="" />
-          <span>F${i + 1}</span>
-        `;
-        btn.addEventListener("click", () => {
-          state.loupePlaying = false;
-          state.manualFrame = i;
-          document.getElementById("loupePlayBtn").textContent = "单步中";
-          renderFrameRow();
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "film-cell" + (!app.playing && app.manualFrame === i ? " active" : "");
+        b.innerHTML = `<img src="${frames[i]}" width="14" height="14" class="${imgCls}" alt="" /><span>F${i + 1}</span>`;
+        b.addEventListener("click", () => {
+          app.playing = false;
+          app.manualFrame = i;
+          const pt = document.getElementById("playToggleBtn");
+          pt.setAttribute("aria-pressed", "false");
+          pt.textContent = "已暂停 (单帧)";
+          renderFilmstrip();
         });
-        row.appendChild(btn);
+        strip.appendChild(b);
       }
     }
 
-    function syncLoupeMeta() {
-      const s = stateMap[state.inspectedStateId] || stateMap.default;
-      const m = currentMascot();
-      const hs = state.mascotId.startsWith("custom_") ? [state.customHx, state.customHy] : s.hotspot;
-      document.getElementById("loupeStateTitle").textContent = s.name;
-      document.getElementById("loupeStateDesc").textContent = s.desc;
-      document.getElementById("loupeRoleTag").textContent = s.css;
-      document.getElementById("loupeHsTag").textContent = `HS (${hs[0]},${hs[1]})`;
-      document.getElementById("loupeFpsTag").textContent = `${s.fps} FPS`;
-      document.getElementById("loupeMascotNote").textContent = `${m.name}（${m.product} · ${m.kind}）：${m.tagline}`;
-      renderFrameRow();
+    function renderMiniSwatches(m) {
+      const bar = document.getElementById("miniSwatchBar");
+      bar.innerHTML = "";
+      const cols = [...(m.palette || []), "#181C26"].slice(0, 4);
+      cols.forEach(hex => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.style.background = hex;
+        b.style.border = "none";
+        b.style.padding = "0";
+        b.setAttribute("aria-label", `取色 ${hex}`);
+        b.setAttribute("data-cursor", "crosshair");
+        b.addEventListener("click", () => {
+          navigator.clipboard && navigator.clipboard.writeText(hex.toUpperCase()).catch(() => {});
+          toast(`已吸取色值 ${hex.toUpperCase()}`);
+        });
+        bar.appendChild(b);
+      });
     }
 
-    function syncInstallGuide() {
-      const id = state.mascotId;
+    function syncHeroMeta() {
       const m = currentMascot();
-      const pt = state.scales[state.scaleIdx].px;
-      document.getElementById("installSheetTitle").textContent = `安装「${m.name} · ${m.cn_name}」到你的系统`;
-      const guides = {
-        macos: {
-          hint: "macOS 推荐直接打开仓库内置的零依赖原生桌面端 PixCape.app 一键应用并支持顶部状态栏秒切与无损原厂还原：",
-          cmd: `./PixCape.app/Contents/MacOS/pixcape-cli apply ${id} ${pt}`,
-        },
-        windows: {
-          hint: "Windows 10/11 可右键 dist/windows/PixCape-" + id + "/install.inf 选择「安装」，或运行一行 PowerShell 即时热刷新：",
-          cmd: `powershell -ExecutionPolicy Bypass -File .\\scripts\\install-windows.ps1 -Mascot ${id}`,
-        },
-        linux: {
-          hint: "Linux (GNOME / KDE / Hyprland) 内置 32px 与 64px HiDPI 双倍率原生 Xcur 二进制动画包：",
-          cmd: `./scripts/install-linux.sh ${id}`,
-        },
-        web: {
-          hint: "在你的网页或博客中引入 dist/web/pixcape.css，并在 body 挂载 data-pixcape 属性即可全自动绑定精确热点：",
-          cmd: `<link rel="stylesheet" href="pixcape.css" /><body data-pixcape="${id}">`,
-        },
-      };
-      const cur = guides[state.osTab];
-      document.getElementById("osGuideHint").textContent = cur.hint;
-      document.getElementById("installCmdCode").textContent = cur.cmd;
-      document.querySelectorAll("#osSwitchTabs [data-os]").forEach(b => {
-        const active = b.getAttribute("data-os") === state.osTab;
-        b.setAttribute("aria-selected", String(active));
-        b.style.borderColor = active ? "var(--accent)" : "var(--border-strong)";
-        b.style.background = active ? "var(--accent-soft)" : "var(--bg-rail-elev)";
-      });
+      const s = stateMap[app.inspectedRole] || stateMap.default;
+      const hs = app.mascotId.startsWith("custom_") ? [app.customHx, app.customHy] : s.hotspot;
+      document.getElementById("heroName").textContent = m.name;
+      document.getElementById("heroCn").textContent = `${m.cn_name} · ${s.name}`;
+      document.getElementById("heroProduct").textContent = m.product;
+      document.getElementById("heroRoleBadge").textContent = `${s.css} · HS(${hs[0]},${hs[1]})`;
+      document.getElementById("heroFpsBadge").textContent = `${s.fps} FPS`;
+      document.getElementById("heroDesc").textContent = m.tagline;
+      syncPrimaryActionButton();
+      renderFilmstrip();
     }
 
     function selectMascot(id) {
-      state.mascotId = id;
+      app.mascotId = id;
       const m = currentMascot();
-      const accent = state.dark ? m.accent : (m.ui_light_accent || m.accent);
+      const accent = app.dark ? m.accent : (m.ui_light_accent || m.accent);
       document.documentElement.style.setProperty("--accent", accent);
-      document.documentElement.style.setProperty("--accent-soft", accent + "22");
+      document.documentElement.style.setProperty("--accent-soft", accent + "24");
 
-      document.getElementById("footerMascotName").textContent = m.name;
-      document.getElementById("footerMascotProduct").textContent = m.product;
-      document.getElementById("menubarIpTitle").textContent = `${m.name} · ${m.cn_name}`;
-
-      const pt = state.scales[state.scaleIdx].px;
-      document.getElementById("playgroundCodeArea").value =
-        `# 移入此处编辑文字，体验「${m.name}」的 I-Beam 文本工字梁指针\n` +
-        `git clone https://github.com/itsSIGI/PixCape.git\n` +
-        `cd PixCape && open ./PixCape.app\n\n` +
-        `# 命令行一键全局切换（支持随时 restore 无损还原原厂默认）：\n` +
-        `./PixCape.app/Contents/MacOS/pixcape-cli apply ${m.id} ${pt}`;
-
-      renderThemeGrid();
-      renderSwatches(m);
-      syncLoupeMeta();
-      renderStateDock();
-      syncInstallGuide();
+      renderCollectibleGrid();
+      syncHeroMeta();
+      renderStateMatrix();
+      renderMiniSwatches(m);
+      syncInstallSheet();
     }
 
-    // -----------------------------------------------------------------------
-    // Simulated OS Desktop Window Dragging, Z-Focus, Resizing & Canvas Pan
-    // -----------------------------------------------------------------------
-    function focusWindow(winEl) {
-      document.querySelectorAll(".os-window").forEach(w => w.classList.remove("focused"));
-      winEl.classList.add("focused");
-      winEl.style.zIndex = String(++state.topZ);
-    }
-
-    document.querySelectorAll(".os-window").forEach(w => {
-      w.addEventListener("pointerdown", () => focusWindow(w));
-    });
-
-    const dragWin = { active: false, el: null, ox: 0, oy: 0 };
-    document.querySelectorAll("[data-drag-win]").forEach(bar => {
-      bar.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button")) return;
-        const winEl = document.getElementById(bar.getAttribute("data-drag-win"));
-        focusWindow(winEl);
-        const stageRect = desktopStage.getBoundingClientRect();
-        const winRect = winEl.getBoundingClientRect();
-        winEl.style.right = "auto";
-        winEl.style.left = `${winRect.left - stageRect.left}px`;
-        winEl.style.top = `${winRect.top - stageRect.top}px`;
-        dragWin.active = true;
-        dragWin.el = winEl;
-        dragWin.ox = e.clientX - winRect.left;
-        dragWin.oy = e.clientY - winRect.top;
-        state.inspectedStateId = "grabbing";
-        syncLoupeMeta();
-        renderStateDock();
-        playTone("click");
+    function setPtSize(pt) {
+      if (![32, 40, 48].includes(pt)) pt = 40;
+      app.ptSize = pt;
+      document.querySelectorAll(".size-opt[data-pt]").forEach(b => {
+        b.setAttribute("aria-checked", String(Number(b.getAttribute("data-pt")) === pt));
       });
-    });
-
-    const rzWin = { active: false, el: null, dir: "ew", sx: 0, sy: 0, sw: 0, sh: 0, sl: 0 };
-    document.querySelectorAll("[data-resize-win]").forEach(handle => {
-      handle.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        const winEl = document.getElementById(handle.getAttribute("data-resize-win"));
-        focusWindow(winEl);
-        const stageRect = desktopStage.getBoundingClientRect();
-        const winRect = winEl.getBoundingClientRect();
-        rzWin.active = true;
-        rzWin.el = winEl;
-        rzWin.dir = handle.getAttribute("data-resize-dir");
-        rzWin.sx = e.clientX;
-        rzWin.sy = e.clientY;
-        rzWin.sw = winRect.width;
-        rzWin.sh = winRect.height;
-        rzWin.sl = winRect.left - stageRect.left;
-        state.inspectedStateId = (rzWin.dir === "nesw" ? "nwse" : rzWin.dir) + "_resize";
-        syncLoupeMeta();
-        renderStateDock();
-      });
-    });
-
-    const panPad = document.getElementById("panPad");
-    const panCanvas = document.getElementById("panCanvas");
-    const panCtx = panCanvas.getContext("2d");
-    const panDrag = { active: false, sx: 0, sy: 0, px: 0, py: 0 };
-
-    function drawPanTicks() {
-      panCtx.clearRect(0, 0, 210, 54);
-      panCtx.fillStyle = state.dark ? "rgba(180,191,208,0.22)" : "rgba(63,71,86,0.20)";
-      const ox = ((panDrag.px % 18) + 18) % 18;
-      const oy = ((panDrag.py % 18) + 18) % 18;
-      for (let y = oy; y < 54; y += 18) {
-        for (let x = ox; x < 210; x += 18) {
-          panCtx.fillRect(x, y, 2, 2);
-        }
-      }
+      cursorSprite.width = pt;
+      cursorSprite.height = pt;
+      syncPrimaryActionButton();
+      syncInstallSheet();
     }
-    drawPanTicks();
 
-    panPad.addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
-      panDrag.active = true;
-      panDrag.sx = e.clientX - panDrag.px;
-      panDrag.sy = e.clientY - panDrag.py;
-      state.inspectedStateId = "move";
-      syncLoupeMeta();
-      renderStateDock();
+    document.querySelectorAll(".size-opt[data-pt]").forEach(btn => {
+      btn.addEventListener("click", () => setPtSize(Number(btn.getAttribute("data-pt"))));
     });
 
-    window.addEventListener("pointermove", (e) => {
-      if (dragWin.active && dragWin.el) {
-        const sr = desktopStage.getBoundingClientRect();
-        const nx = Math.max(8, Math.min(sr.width - 120, e.clientX - sr.left - dragWin.ox));
-        const ny = Math.max(6, Math.min(sr.height - 48, e.clientY - sr.top - dragWin.oy));
-        dragWin.el.style.left = `${Math.round(nx)}px`;
-        dragWin.el.style.top = `${Math.round(ny)}px`;
-      }
-      if (rzWin.active && rzWin.el) {
-        const dx = e.clientX - rzWin.sx;
-        const dy = e.clientY - rzWin.sy;
-        if (rzWin.dir === "ew" || rzWin.dir === "nwse") {
-          rzWin.el.style.width = `${Math.round(Math.max(330, Math.min(680, rzWin.sw + dx)))}px`;
-        }
-        if (rzWin.dir === "nesw") {
-          const nw = Math.round(Math.max(330, Math.min(680, rzWin.sw - dx)));
-          rzWin.el.style.width = `${nw}px`;
-          rzWin.el.style.left = `${Math.round(rzWin.sl + (rzWin.sw - nw))}px`;
-        }
-        if (rzWin.dir === "ns" || rzWin.dir === "nwse" || rzWin.dir === "nesw") {
-          rzWin.el.style.height = `${Math.round(Math.max(250, Math.min(470, rzWin.sh + dy)))}px`;
-        }
-        document.getElementById("winEditorSizeBadge").textContent = `${rzWin.el.offsetWidth} × ${rzWin.el.offsetHeight}`;
-      }
-      if (panDrag.active) {
-        panDrag.px = Math.round(e.clientX - panDrag.sx);
-        panDrag.py = Math.round(e.clientY - panDrag.sy);
-        drawPanTicks();
-        document.getElementById("panCoordLabel").textContent = `move (${panDrag.px}, ${panDrag.py})`;
-      }
-    });
-
-    window.addEventListener("pointerup", () => {
-      dragWin.active = false;
-      rzWin.active = false;
-      panDrag.active = false;
-    });
-
-    // Desktop icons & menu bar shortcuts
-    document.querySelectorAll("[data-desk-open]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const w = document.getElementById(btn.getAttribute("data-desk-open"));
-        if (w) focusWindow(w);
-      });
-    });
-    document.getElementById("focusEditorMenuBtn").addEventListener("click", () => focusWindow(document.getElementById("winEditor")));
-    document.getElementById("focusCanvasMenuBtn").addEventListener("click", () => focusWindow(document.getElementById("winCanvas")));
-    document.getElementById("focusLoupeMenuBtn").addEventListener("click", () => focusWindow(document.getElementById("winLoupe")));
-    document.getElementById("triggerSleepMenuBtn").addEventListener("click", () => {
-      state.sleeping = true;
-      state.lastMoveAt = performance.now() - 5000;
-      state.inspectedStateId = "sleep";
-      syncLoupeMeta();
-      renderStateDock();
-      toast("已触发静止打盹彩蛋（移动鼠标即刻唤醒）");
-    });
-
-    document.getElementById("lockedFileTab").addEventListener("click", () => {
-      playTone("error");
-      toast("只读保护文件：触发禁用阻断指针 (not-allowed)");
-    });
-
-    document.getElementById("simProgressBtn").addEventListener("click", () => {
-      state.timedState = "progress";
-      state.timedUntil = performance.now() + 2600;
-      state.inspectedStateId = "progress";
-      syncLoupeMeta();
-      renderStateDock();
-    });
-    document.getElementById("simWaitBtn").addEventListener("click", () => {
-      state.timedState = "wait";
-      state.timedUntil = performance.now() + 2600;
-      state.inspectedStateId = "wait";
-      syncLoupeMeta();
-      renderStateDock();
-    });
-
-    document.getElementById("comboSparkBtn").addEventListener("click", (e) => {
-      const now = performance.now();
-      state.combo = (now - state.lastComboAt < 650) ? state.combo + 1 : 1;
-      state.lastComboAt = now;
-      const burst = state.combo >= 5;
-      e.currentTarget.textContent = burst ? `过热星火 (${state.combo} 连击!)` : `连击火花 (${state.combo}/5)`;
-      spawnSparks(state.mx, state.my, burst ? 18 : 6);
-    });
-
-    // -----------------------------------------------------------------------
-    // Custom Cursor Stage Tracking & Particles
-    // -----------------------------------------------------------------------
-    const desktopStage = document.getElementById("desktopStage");
-    const cursorActor = document.getElementById("cursorActor");
-    const cursorSprite = document.getElementById("cursorSprite");
-    const hotspotCross = document.getElementById("hotspotCross");
-    const trailCanvas = document.getElementById("trailCanvas");
-    const trailCtx = trailCanvas.getContext("2d");
-    const loupeCanvas = document.getElementById("loupeCanvas");
-    const loupeCtx = loupeCanvas.getContext("2d");
-
-    function resizeTrailCanvas() {
-      const r = desktopStage.getBoundingClientRect();
-      trailCanvas.width = Math.max(1, Math.floor(r.width));
-      trailCanvas.height = Math.max(1, Math.floor(r.height));
-    }
-    window.addEventListener("resize", resizeTrailCanvas);
-    setTimeout(resizeTrailCanvas, 40);
-
-    function spawnSparks(x, y, count) {
-      const pal = currentMascot().palette || ["#DA7758", "#FBBF24"];
-      for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const sp = 1.4 + Math.random() * 2.6;
-        state.particles.push({
-          x, y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 0.5,
-          life: 1,
-          color: pal[i % pal.length],
-          sz: Math.random() > 0.4 ? 4 : 3,
+    // Primary Action Button (Native OS Apply vs Web Install Sheet)
+    async function triggerNativeApply() {
+      const res = await Bridge.applyTheme(app.mascotId, app.ptSize);
+      if (res && res.ok) {
+        app.appliedTheme = app.mascotId;
+        syncRuntimeUI({
+          nativeSupported: true,
+          platform: app.platform,
+          activeTheme: app.mascotId,
+          cursorSize: app.ptSize,
+          liveFxEnabled: typeof res.liveFxEnabled === "boolean" ? res.liveFxEnabled : app.liveFxEnabled,
         });
       }
+      if (res && res.message) toast(res.message);
     }
 
-    function detectHoverRole(target) {
-      const el = target && target.closest ? target.closest("[data-cursor]") : null;
-      if (!el) return "default";
-      const role = el.getAttribute("data-cursor");
-      if (role === "nesw_resize") return "nwse_resize";
-      return stateMap[role] ? role : "default";
-    }
-
-    desktopStage.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "touch") return;
-      state.inStage = true;
-      desktopStage.classList.add("custom-cursor-active");
-      cursorActor.style.display = "block";
-      resizeTrailCanvas();
+    document.getElementById("primaryActionBtn").addEventListener("click", () => {
+      if (app.nativeMode) triggerNativeApply();
+      else openInstallSheet();
     });
 
-    desktopStage.addEventListener("pointerleave", () => {
-      state.inStage = false;
-      desktopStage.classList.remove("custom-cursor-active");
-      cursorActor.style.display = "none";
-    });
-
-    desktopStage.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      if (!state.inStage) {
-        state.inStage = true;
-        desktopStage.classList.add("custom-cursor-active");
-        cursorActor.style.display = "block";
+    document.getElementById("nativeLiveFxBtn").addEventListener("click", async () => {
+      const next = !app.liveFxEnabled;
+      const res = await Bridge.setLiveFx(next);
+      if (res && res.ok) {
+        app.liveFxEnabled = next;
+        syncRuntimeUI({
+          nativeSupported: true,
+          platform: app.platform,
+          activeTheme: app.appliedTheme,
+          cursorSize: app.ptSize,
+          liveFxEnabled: app.liveFxEnabled,
+        });
       }
-      const r = desktopStage.getBoundingClientRect();
-      const nx = e.clientX - r.left;
-      const ny = e.clientY - r.top;
-      state.vx = nx - state.mx;
-      state.mx = nx;
-      state.my = ny;
-      state.lastMoveAt = performance.now();
-      state.sleeping = false;
-      state.hoverStateId = detectHoverRole(e.target);
+      if (res && res.message) toast(res.message);
     });
 
-    desktopStage.addEventListener("pointerdown", (e) => {
-      state.lastMoveAt = performance.now();
-      state.sleeping = false;
-      const role = detectHoverRole(e.target);
-      if (role !== "not_allowed") {
-        state.clicking = true;
-        state.clickAt = performance.now();
-        playTone("click");
-        spawnSparks(state.mx, state.my, 5);
+    document.getElementById("nativeRestoreTopBtn").addEventListener("click", async () => {
+      const res = await Bridge.restoreDefaults();
+      if (res && res.ok) {
+        app.appliedTheme = null;
+        syncRuntimeUI({
+          nativeSupported: true,
+          platform: app.platform,
+          activeTheme: null,
+          cursorSize: app.ptSize,
+          liveFxEnabled: app.liveFxEnabled,
+        });
       }
+      if (res && res.message) toast(res.message);
     });
 
-    function resolveActiveState(now) {
-      if (state.lockedStateId) return state.lockedStateId;
-      if (dragWin.active) return "grabbing";
-      if (rzWin.active) return (rzWin.dir === "nesw" ? "nwse" : rzWin.dir) + "_resize";
-      if (panDrag.active) return "move";
-      if (state.timedState && now < state.timedUntil) return state.timedState;
-      if (state.timedState && now >= state.timedUntil) state.timedState = null;
-      if (state.clicking && now - state.clickAt < 220) return "click";
-      if (state.sleeping) return "sleep";
-      return state.hoverStateId || "default";
+    // Stage Mode Toggle: Simulated Preview Trackpad vs Real Hardware OS Cursor Self-Test
+    const stageModeSimBtn = document.getElementById("stageModeSimBtn");
+    const stageModeRealBtn = document.getElementById("stageModeRealBtn");
+    const realOsStage = document.getElementById("realOsStage");
+
+    function setStageMode(realMode) {
+      if (realMode && app.inStage) {
+        app.inStage = false;
+        feelStage.classList.remove("custom-cursor-active");
+        cursorActor.style.display = "none";
+        Bridge.setFeelStageHover(false);
+      }
+      stageModeSimBtn.setAttribute("aria-pressed", String(!realMode));
+      stageModeRealBtn.setAttribute("aria-pressed", String(realMode));
+      document.getElementById("feelStage").style.display = realMode ? "none" : "flex";
+      realOsStage.style.display = realMode ? "flex" : "none";
+      document.getElementById("liveFeelReadout").textContent = realMode
+        ? "真机系统光标自检 · 无网页遮罩"
+        : "常规指向 · default";
+      if (!realMode) setTimeout(resizeTrail, 20);
     }
+    stageModeSimBtn.addEventListener("click", () => setStageMode(false));
+    stageModeRealBtn.addEventListener("click", () => setStageMode(true));
 
-    // -----------------------------------------------------------------------
-    // Preferences, Theme Mode, Native Actions & Custom PNG Workshop
-    // -----------------------------------------------------------------------
-    document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      state.dark = !state.dark;
-      document.documentElement.classList.toggle("dark", state.dark);
-      drawPanTicks();
-      selectMascot(state.mascotId);
+    document.querySelectorAll("[data-os-preview]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const roleId = btn.getAttribute("data-os-preview");
+        app.inspectedRole = roleId;
+        syncHeroMeta();
+        renderStateMatrix();
+        if (app.nativeMode && app.platform === "macos") {
+          const res = await Bridge.previewRole(roleId, 2.4);
+          if (res && res.message) toast(res.message);
+        } else {
+          toast(`已在上方显微镜切至「${roleId}」逐帧视图；在 macOS 桌面客户端点击可直接在真机光标预览 2.4 秒`);
+        }
+      });
     });
 
-    document.getElementById("sizeCycleBtn").addEventListener("click", (e) => {
-      state.scaleIdx = (state.scaleIdx + 1) % state.scales.length;
-      const sc = state.scales[state.scaleIdx];
-      e.currentTarget.textContent = sc.label;
-      cursorSprite.width = sc.px;
-      cursorSprite.height = sc.px;
-      selectMascot(state.mascotId);
+    // Controls & Preferences
+    document.getElementById("themeModeBtn").addEventListener("click", () => {
+      app.dark = !app.dark;
+      document.documentElement.classList.toggle("dark", app.dark);
+      selectMascot(app.mascotId);
     });
 
-    document.getElementById("tiltToggleBtn").addEventListener("click", (e) => {
-      state.tilt = !state.tilt;
-      e.currentTarget.setAttribute("aria-pressed", String(state.tilt));
-      e.currentTarget.textContent = state.tilt ? "已开启" : "已关闭";
+    document.getElementById("surfaceCycleBtn").addEventListener("click", (e) => {
+      app.loupeBgIdx = (app.loupeBgIdx + 1) % 3;
+      const box = document.getElementById("loupeFrame");
+      box.classList.remove("bg-checker", "bg-dark", "bg-light");
+      const modes = [["bg-checker", "棋盘底"], ["bg-dark", "纯黑底"], ["bg-light", "纯白底"]];
+      box.classList.add(modes[app.loupeBgIdx][0]);
+      e.currentTarget.textContent = modes[app.loupeBgIdx][1];
     });
 
-    document.getElementById("hotspotToggleBtn").addEventListener("click", (e) => {
-      state.showHotspot = !state.showHotspot;
-      e.currentTarget.setAttribute("aria-pressed", String(state.showHotspot));
-      e.currentTarget.textContent = state.showHotspot ? "显示中" : "已隐藏";
-      hotspotCross.style.display = state.showHotspot ? "block" : "none";
+    document.getElementById("playToggleBtn").addEventListener("click", (e) => {
+      app.playing = !app.playing;
+      e.currentTarget.setAttribute("aria-pressed", String(app.playing));
+      e.currentTarget.textContent = app.playing ? "全部动态播放中" : "已暂停 (单帧)";
+      renderFilmstrip();
     });
 
-    document.getElementById("slowToggleBtn").addEventListener("click", (e) => {
-      state.slowMo = !state.slowMo;
-      e.currentTarget.setAttribute("aria-pressed", String(state.slowMo));
-      e.currentTarget.textContent = state.slowMo ? "0.35× 慢镜" : "正常速度";
+    document.getElementById("lockRoleBtn").addEventListener("click", (e) => {
+      app.lockedRole = app.lockedRole ? null : app.inspectedRole;
+      const locked = Boolean(app.lockedRole);
+      e.currentTarget.setAttribute("aria-pressed", String(locked));
+      e.currentTarget.textContent = locked ? `已锁定: ${app.lockedRole}` : "锁定试玩态";
     });
 
-    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
-      state.sound = !state.sound;
-      e.currentTarget.setAttribute("aria-pressed", String(state.sound));
-      e.currentTarget.textContent = state.sound ? "已开启" : "静音";
+    document.getElementById("tiltBtn").addEventListener("click", (e) => {
+      app.tilt = !app.tilt;
+      e.currentTarget.setAttribute("aria-pressed", String(app.tilt));
+      e.currentTarget.textContent = app.tilt ? "已开启" : "已关闭";
     });
-
-    document.getElementById("exportSheetBtn").addEventListener("click", () => {
-      closeAllPopovers();
+    document.getElementById("reticleBtn").addEventListener("click", (e) => {
+      app.reticle = !app.reticle;
+      e.currentTarget.setAttribute("aria-pressed", String(app.reticle));
+      e.currentTarget.textContent = app.reticle ? "显示中" : "已隐藏";
+      hotspotCross.style.display = app.reticle ? "block" : "none";
+    });
+    document.getElementById("slowMoBtn").addEventListener("click", (e) => {
+      app.slowMo = !app.slowMo;
+      e.currentTarget.setAttribute("aria-pressed", String(app.slowMo));
+      e.currentTarget.textContent = app.slowMo ? "0.35× 慢镜" : "正常速度";
+    });
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      app.sound = !app.sound;
+      e.currentTarget.setAttribute("aria-pressed", String(app.sound));
+      e.currentTarget.textContent = app.sound ? "已开启" : "静音";
+    });
+    document.getElementById("exportPngBtn").addEventListener("click", () => {
+      closePopovers();
       const c = document.createElement("canvas");
       c.width = 64 * 4;
       c.height = 64 * states.length;
       const ctx = c.getContext("2d");
       ctx.imageSmoothingEnabled = false;
       states.forEach((s, r) => {
-        preloaded[state.mascotId][s.id].forEach((im, col) => ctx.drawImage(im, col * 64, r * 64, 64, 64));
+        preloaded[app.mascotId][s.id].forEach((im, col) => ctx.drawImage(im, col * 64, r * 64, 64, 64));
       });
       const a = document.createElement("a");
-      a.download = `PixCape-${state.mascotId}-64x64.png`;
+      a.download = `PixCape-${app.mascotId}-64x64.png`;
       a.href = c.toDataURL("image/png");
       a.click();
     });
 
-    // Loupe buttons
-    document.getElementById("loupeBgBtn").addEventListener("click", (e) => {
-      state.loupeBgIdx = (state.loupeBgIdx + 1) % 3;
-      const box = document.getElementById("loupeStage");
-      box.classList.remove("bg-checker", "bg-dark", "bg-light");
-      const modes = [["bg-checker", "棋盘底"], ["bg-dark", "纯黑底"], ["bg-light", "纯白底"]];
-      box.classList.add(modes[state.loupeBgIdx][0]);
-      e.currentTarget.textContent = modes[state.loupeBgIdx][1];
-    });
-
-    document.getElementById("loupePlayBtn").addEventListener("click", (e) => {
-      state.loupePlaying = !state.loupePlaying;
-      e.currentTarget.textContent = state.loupePlaying ? "循环中" : "单步中";
-      renderFrameRow();
-    });
-
-    function syncLockUI() {
-      const locked = Boolean(state.lockedStateId);
-      document.getElementById("loupeLockBtn").textContent = locked ? "解除锁定" : "锁定此态";
-      document.getElementById("lockIndicator").style.display = locked ? "inline" : "none";
-    }
-    document.getElementById("loupeLockBtn").addEventListener("click", () => {
-      state.lockedStateId = state.lockedStateId ? null : state.inspectedStateId;
-      syncLockUI();
-    });
-
     // Install Sheet
+    function syncInstallSheet() {
+      const id = app.mascotId;
+      const m = currentMascot();
+      document.getElementById("installSheetTitle").textContent = `安装「${m.name} · ${m.cn_name}」`;
+      const guides = {
+        macos: {
+          text: "macOS 推荐下载通用安装包 PixCape_universal.dmg 打开桌面客户端一键全局切换（首次从浏览器下载若提示已损坏，终端执行一次 xattr -cr /Applications/PixCape.app 即可）：",
+          cmd: `./PixCape.app/Contents/MacOS/pixcape-cli apply ${id} ${app.ptSize}`,
+        },
+        windows: {
+          text: "Windows 10/11 可直接下载安装包，或执行仓库内置 PowerShell 脚本即时热刷新：",
+          cmd: `powershell -ExecutionPolicy Bypass -File .\\scripts\\install-windows.ps1 -Mascot ${id}`,
+        },
+        linux: {
+          text: "Linux (GNOME / KDE / Hyprland) 内置 32px 与 64px 双尺寸原生 Xcursor 动态主题：",
+          cmd: `./scripts/install-linux.sh ${id}`,
+        },
+        web: {
+          text: "在任意网页引入 dist/web/pixcape.css 并设置 data-pixcape 属性：",
+          cmd: `<link rel="stylesheet" href="pixcape.css" /><body data-pixcape="${id}">`,
+        },
+      };
+      const g = guides[app.osTab];
+      document.getElementById("osGuideText").textContent = g.text;
+      document.getElementById("installCmdCode").textContent = g.cmd;
+      document.querySelectorAll("#osTabs [data-os]").forEach(b => {
+        const on = b.getAttribute("data-os") === app.osTab;
+        b.setAttribute("aria-selected", String(on));
+        b.style.borderColor = on ? "var(--accent)" : "var(--border)";
+        b.style.background = on ? "var(--accent-soft)" : "var(--bg-surface)";
+      });
+    }
+
     function openInstallSheet() {
-      closeAllPopovers();
+      closePopovers();
       workshopSheet.classList.remove("open");
-      syncInstallGuide();
+      syncInstallSheet();
       installSheet.classList.add("open");
     }
-    document.getElementById("openInstallSheetBtn").addEventListener("click", openInstallSheet);
 
-    document.querySelectorAll("#osSwitchTabs [data-os]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.osTab = btn.getAttribute("data-os");
-        syncInstallGuide();
-      });
+    document.querySelectorAll("#osTabs [data-os]").forEach(b => {
+      b.addEventListener("click", () => { app.osTab = b.getAttribute("data-os"); syncInstallSheet(); });
     });
-
-    document.getElementById("copyInstallCmdBtn").addEventListener("click", () => {
-      const txt = document.getElementById("installCmdCode").textContent;
-      navigator.clipboard && navigator.clipboard.writeText(txt);
+    document.getElementById("copyCmdBtn").addEventListener("click", () => {
+      navigator.clipboard && navigator.clipboard.writeText(document.getElementById("installCmdCode").textContent);
       toast("已复制安装命令");
-    });
-
-    // Native Desktop Apply / Restore
-    async function triggerNativeApply() {
-      const pt = state.scales[state.scaleIdx].px;
-      const res = await Bridge.applyTheme(state.mascotId, pt);
-      if (res && res.ok) {
-        state.appliedTheme = state.mascotId;
-        syncNativeRuntimeUI({ nativeSupported: true, activeTheme: state.mascotId });
-      }
-      if (res && res.message) toast(res.message);
-    }
-    document.getElementById("nativeApplyBtn").addEventListener("click", triggerNativeApply);
-
-    document.getElementById("nativeRestoreBtn").addEventListener("click", async () => {
-      const res = await Bridge.restoreDefaults();
-      if (res && res.ok) {
-        state.appliedTheme = null;
-        syncNativeRuntimeUI({ nativeSupported: true, activeTheme: null });
-      }
-      if (res && res.message) toast(res.message);
     });
 
     // Custom PNG Pixel Workshop
     const calibCanvas = document.getElementById("calibCanvas");
     const calibCtx = calibCanvas.getContext("2d");
 
-    function renderCustomCalibrator() {
+    function renderCalibrator() {
       const work = document.createElement("canvas");
       work.width = 32;
       work.height = 32;
       const wctx = work.getContext("2d");
       wctx.clearRect(0, 0, 32, 32);
 
-      if (state.customImg) {
-        const pad = state.customOutline ? 2 : 0;
-        wctx.drawImage(state.customImg, pad, pad, 32 - pad * 2, 32 - pad * 2);
+      if (app.customImg) {
+        const pad = app.customOutline ? 2 : 0;
+        wctx.drawImage(app.customImg, pad, pad, 32 - pad * 2, 32 - pad * 2);
       } else {
-        // Starter pixel cape emblem
         wctx.fillStyle = "#f97316";
         wctx.fillRect(3, 3, 6, 6);
         wctx.fillStyle = "#6366f1";
@@ -2596,7 +2043,7 @@ cd PixCape && open ./PixCape.app
         wctx.fillRect(19, 14, 2, 3);
       }
 
-      if (state.customOutline) {
+      if (app.customOutline) {
         const imgData = wctx.getImageData(0, 0, 32, 32);
         const d = imgData.data;
         const aAt = (arr, x, y) => (x >= 0 && x < 32 && y >= 0 && y < 32) ? arr[(y * 32 + x) * 4 + 3] : 0;
@@ -2629,7 +2076,7 @@ cd PixCape && open ./PixCape.app
       const octx = out64.getContext("2d");
       octx.imageSmoothingEnabled = false;
       octx.drawImage(work, 0, 0, 64, 64);
-      state.customDataUrl = out64.toDataURL("image/png");
+      app.customDataUrl = out64.toDataURL("image/png");
 
       calibCtx.clearRect(0, 0, 160, 160);
       calibCtx.imageSmoothingEnabled = false;
@@ -2643,8 +2090,8 @@ cd PixCape && open ./PixCape.app
       }
       calibCtx.stroke();
 
-      const hx = state.customHx * 5 + 2.5;
-      const hy = state.customHy * 5 + 2.5;
+      const hx = app.customHx * 5 + 2.5;
+      const hy = app.customHy * 5 + 2.5;
       calibCtx.strokeStyle = "#ef4444";
       calibCtx.lineWidth = 2;
       calibCtx.beginPath();
@@ -2652,49 +2099,44 @@ cd PixCape && open ./PixCape.app
       calibCtx.moveTo(hx, hy - 8); calibCtx.lineTo(hx, hy + 8);
       calibCtx.stroke();
 
-      document.getElementById("calibCoordText").textContent = `点击靶心: (${state.customHx}, ${state.customHy}) px`;
+      document.getElementById("calibReadout").textContent = `Hotspot: (${app.customHx}, ${app.customHy}) px`;
     }
 
     function openWorkshop() {
-      closeAllPopovers();
+      closePopovers();
       installSheet.classList.remove("open");
-      renderCustomCalibrator();
+      renderCalibrator();
       workshopSheet.classList.add("open");
     }
 
-    document.getElementById("openWorkshopBtnWeb").addEventListener("click", openWorkshop);
-    document.getElementById("openWorkshopBtnNative").addEventListener("click", openWorkshop);
-    document.getElementById("deskWorkshopIcon").addEventListener("click", openWorkshop);
-
+    document.getElementById("openWorkshopTopBtn").addEventListener("click", openWorkshop);
     document.getElementById("calibPad").addEventListener("pointerdown", (e) => {
       const r = calibCanvas.getBoundingClientRect();
-      state.customHx = Math.max(0, Math.min(31, Math.floor((e.clientX - r.left) / 5)));
-      state.customHy = Math.max(0, Math.min(31, Math.floor((e.clientY - r.top) / 5)));
-      renderCustomCalibrator();
+      app.customHx = Math.max(0, Math.min(31, Math.floor((e.clientX - r.left) / 5)));
+      app.customHy = Math.max(0, Math.min(31, Math.floor((e.clientY - r.top) / 5)));
+      renderCalibrator();
     });
-
-    document.getElementById("outlineSwitchBtn").addEventListener("click", (e) => {
-      state.customOutline = !state.customOutline;
-      e.currentTarget.setAttribute("aria-pressed", String(state.customOutline));
-      e.currentTarget.textContent = state.customOutline ? "已开启" : "已关闭";
-      renderCustomCalibrator();
+    document.getElementById("outlineToggleBtn").addEventListener("click", (e) => {
+      app.customOutline = !app.customOutline;
+      e.currentTarget.setAttribute("aria-pressed", String(app.customOutline));
+      e.currentTarget.textContent = app.customOutline ? "已开启" : "已关闭";
+      renderCalibrator();
     });
-
-    document.getElementById("customPngInput").addEventListener("change", (e) => {
+    document.getElementById("customFileInput").addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
         const im = new Image();
-        im.onload = () => { state.customImg = im; renderCustomCalibrator(); };
+        im.onload = () => { app.customImg = im; renderCalibrator(); };
         im.src = reader.result;
       };
       reader.readAsDataURL(f);
     });
 
-    function saveCustomCape() {
-      if (!state.customDataUrl) renderCustomCalibrator();
-      const raw = (document.getElementById("customNameField").value || "MyCape").trim();
+    function saveCustomTheme() {
+      if (!app.customDataUrl) renderCalibrator();
+      const raw = (document.getElementById("customNameInput").value || "MyCape").trim();
       const cid = "custom_" + raw.toLowerCase().replace(/[^a-z0-9]/g, "_");
       let item = mascots.find(m => m.id === cid);
       if (!item) {
@@ -2710,70 +2152,194 @@ cd PixCape && open ./PixCape.app
           accent: "#6366F1",
           ui_light_accent: "#4F46E5",
           palette: ["#6366F1", "#F97316", "#0EA5E9", "#10B981"],
-          tagline: `由像素工坊自定义生成，点击靶心 (${state.customHx}, ${state.customHy})。`,
+          tagline: `由像素工坊自定义生成，点击靶心 (${app.customHx}, ${app.customHy})。`,
         };
         mascots.unshift(item);
       }
       DATA.frames2x[cid] = {};
       states.forEach(s => {
-        DATA.frames2x[cid][s.id] = [state.customDataUrl, state.customDataUrl, state.customDataUrl, state.customDataUrl];
+        DATA.frames2x[cid][s.id] = [app.customDataUrl, app.customDataUrl, app.customDataUrl, app.customDataUrl];
       });
       preloadMascot(item);
-      state.packKey = "all";
-      state.seriesKey = "all";
-      document.getElementById("currentPackLabel").textContent = `全部已装主题包 (${mascots.length})`;
-      renderSeriesCounts();
+      app.seriesKey = "custom_local";
+      renderSeriesTabs();
       selectMascot(cid);
       return raw;
     }
 
-    document.getElementById("addCustomToDrawerBtn").addEventListener("click", () => {
-      const name = saveCustomCape();
+    document.getElementById("saveCustomBtn").addEventListener("click", () => {
+      const name = saveCustomTheme();
       workshopSheet.classList.remove("open");
-      toast(`已将「${name}」加入左侧抽屉并在桌面激活试玩`);
+      toast(`已将「${name}」加入陈列馆`);
     });
-
-    document.getElementById("applyCustomNativeBtn").addEventListener("click", async () => {
-      const name = saveCustomCape();
-      const pt = state.scales[state.scaleIdx].px;
-      const res = await Bridge.applyCustom(name, state.customDataUrl, state.customHx, state.customHy, pt);
+    document.getElementById("applyCustomDirectBtn").addEventListener("click", async () => {
+      const name = saveCustomTheme();
+      const res = await Bridge.applyCustom(name, app.customDataUrl, app.customHx, app.customHy, app.ptSize);
       workshopSheet.classList.remove("open");
       if (res && res.message) toast(res.message);
     });
 
-    // Global Keyboard Shortcuts
+    // Feel Test Stage Interactive Widgets
+    const feelStage = document.getElementById("feelStage");
+    const cursorActor = document.getElementById("cursorActor");
+    const cursorSprite = document.getElementById("cursorSprite");
+    const hotspotCross = document.getElementById("hotspotCross");
+    const trailCanvas = document.getElementById("trailCanvas");
+    const trailCtx = trailCanvas.getContext("2d");
+    const loupeCanvas = document.getElementById("loupeCanvas");
+    const loupeCtx = loupeCanvas.getContext("2d");
+
+    function resizeTrail() {
+      const r = feelStage.getBoundingClientRect();
+      trailCanvas.width = Math.max(1, Math.floor(r.width));
+      trailCanvas.height = Math.max(1, Math.floor(r.height));
+    }
+    window.addEventListener("resize", resizeTrail);
+    setTimeout(resizeTrail, 40);
+
+    function spawnParticles(x, y, n) {
+      const pal = currentMascot().palette || ["#EA6A47", "#FACC15"];
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+        const sp = 1.3 + Math.random() * 2.4;
+        app.particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 0.4,
+          life: 1,
+          color: pal[i % pal.length],
+          sz: Math.random() > 0.4 ? 4 : 3,
+        });
+      }
+    }
+
+    function detectFeelRole(target) {
+      const el = target && target.closest ? target.closest("[data-cursor]") : null;
+      if (!el) return "default";
+      const r = el.getAttribute("data-cursor");
+      return stateMap[r] ? r : "default";
+    }
+
+    function exitFeelStage() {
+      if (!app.inStage && !feelStage.classList.contains("custom-cursor-active")) return;
+      app.inStage = false;
+      app.grabbingPad = false;
+      feelStage.classList.remove("custom-cursor-active");
+      cursorActor.style.display = "none";
+      Bridge.setFeelStageHover(false);
+    }
+
+    feelStage.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch") return;
+      app.inStage = true;
+      feelStage.classList.add("custom-cursor-active");
+      cursorActor.style.display = "block";
+      Bridge.setFeelStageHover(true);
+      resizeTrail();
+    });
+    feelStage.addEventListener("pointerleave", exitFeelStage);
+    window.addEventListener("blur", exitFeelStage);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) exitFeelStage(); });
+    feelStage.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      if (!app.inStage) {
+        app.inStage = true;
+        feelStage.classList.add("custom-cursor-active");
+        cursorActor.style.display = "block";
+        Bridge.setFeelStageHover(true);
+      }
+      const r = feelStage.getBoundingClientRect();
+      const nx = e.clientX - r.left;
+      const ny = e.clientY - r.top;
+      app.vx = nx - app.mx;
+      app.mx = nx;
+      app.my = ny;
+      app.lastMoveAt = performance.now();
+      app.sleeping = false;
+      app.hoverRole = detectFeelRole(e.target);
+    });
+    feelStage.addEventListener("pointerdown", (e) => {
+      app.lastMoveAt = performance.now();
+      app.sleeping = false;
+      const role = detectFeelRole(e.target);
+      if (role === "grab") {
+        app.grabbingPad = true;
+        app.inspectedRole = "grabbing";
+        syncHeroMeta();
+        renderStateMatrix();
+        playTick("click");
+      } else if (role === "not_allowed") {
+        playTick("error");
+        toast("只读禁区：触发禁用阻断指针 (not-allowed)");
+      } else {
+        app.clicking = true;
+        app.clickAt = performance.now();
+        playTick("click");
+        spawnParticles(app.mx, app.my, 5);
+      }
+    });
+    window.addEventListener("pointerup", () => { app.grabbingPad = false; });
+
+    document.getElementById("sparkTestBtn").addEventListener("click", (e) => {
+      const now = performance.now();
+      app.combo = (now - app.lastComboAt < 650) ? app.combo + 1 : 1;
+      app.lastComboAt = now;
+      const burst = app.combo >= 5;
+      e.currentTarget.textContent = burst ? `星火迸发 (${app.combo}!)` : `连击脉冲 (${app.combo}/5)`;
+      spawnParticles(app.mx, app.my, burst ? 16 : 6);
+    });
+
+    document.getElementById("sleepTestBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      app.sleeping = true;
+      app.lastMoveAt = performance.now() - 5000;
+      app.inspectedRole = "sleep";
+      syncHeroMeta();
+      renderStateMatrix();
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeAllPopovers();
-        closeAllSheets();
-        if (state.lockedStateId) {
-          state.lockedStateId = null;
-          syncLockUI();
+        closePopovers();
+        closeSheets();
+        if (app.lockedRole) {
+          app.lockedRole = null;
+          const lb = document.getElementById("lockRoleBtn");
+          lb.setAttribute("aria-pressed", "false");
+          lb.textContent = "锁定试玩态";
         }
         return;
       }
       const tag = (e.target && e.target.tagName) || "";
-      if (tag === "TEXTAREA" || tag === "INPUT") return;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "[" || e.key === "]") {
-        const idx = mascots.findIndex(m => m.id === state.mascotId);
+        const idx = mascots.findIndex(m => m.id === app.mascotId);
         const next = (idx + (e.key === "]" ? 1 : -1) + mascots.length) % mascots.length;
         selectMascot(mascots[next].id);
       }
     });
 
-    // -----------------------------------------------------------------------
-    // 60fps Loupe & Simulated Cursor Render Loop
-    // -----------------------------------------------------------------------
+    function resolveFeelRole(now) {
+      if (app.lockedRole) return app.lockedRole;
+      if (app.grabbingPad) return "grabbing";
+      if (app.clicking && now - app.clickAt < 220) return "click";
+      if (app.sleeping) return "sleep";
+      return app.hoverRole || "default";
+    }
+
+    // 60fps Loupe, Live 16-State Matrix & Hover Animation Loop
     function drawLoupe(frameIdx) {
-      const s = stateMap[state.inspectedStateId] || stateMap.default;
-      const img = preloaded[state.mascotId][s.id][frameIdx];
-      loupeCtx.clearRect(0, 0, 144, 144);
+      const s = stateMap[app.inspectedRole] || stateMap.default;
+      const img = preloaded[app.mascotId][s.id][frameIdx];
+      loupeCtx.clearRect(0, 0, 140, 140);
       if (!img || !img.complete) return;
-      const ox = 8, oy = 8, cell = 4; // 32 * 4 = 128px inside 144px canvas
-      loupeCtx.imageSmoothingEnabled = false;
+      const ox = 6, oy = 6, cell = 4; // 32 * 4 = 128px centered inside 140px
+      const isSticker = currentMascot().renderStyle === "sticker";
+      loupeCtx.imageSmoothingEnabled = isSticker;
+      if (isSticker) loupeCtx.imageSmoothingQuality = "high";
       loupeCtx.drawImage(img, ox, oy, 128, 128);
 
-      loupeCtx.strokeStyle = state.loupeBgIdx === 2 ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.09)";
+      loupeCtx.strokeStyle = app.loupeBgIdx === 2 ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.09)";
       loupeCtx.lineWidth = 1;
       loupeCtx.beginPath();
       for (let i = 0; i <= 32; i++) {
@@ -2783,7 +2349,7 @@ cd PixCape && open ./PixCape.app
       }
       loupeCtx.stroke();
 
-      const hs = state.mascotId.startsWith("custom_") ? [state.customHx, state.customHy] : s.hotspot;
+      const hs = app.mascotId.startsWith("custom_") ? [app.customHx, app.customHy] : s.hotspot;
       const hx = ox + hs[0] * cell + cell / 2;
       const hy = oy + hs[1] * cell + cell / 2;
       loupeCtx.strokeStyle = "#ef4444";
@@ -2794,47 +2360,45 @@ cd PixCape && open ./PixCape.app
       loupeCtx.stroke();
     }
 
-    function frameLoop(now) {
-      if (state.clicking && now - state.clickAt >= 220) state.clicking = false;
-      if (state.inStage && !state.sleeping && !dragWin.active && !rzWin.active && now - state.lastMoveAt > 3600) {
-        state.sleeping = true;
+    let lastMatrixTick = 0;
+    function tick(now) {
+      if (app.clicking && now - app.clickAt >= 220) app.clicking = false;
+      if (app.inStage && !app.sleeping && !app.grabbingPad && now - app.lastMoveAt > 3600) {
+        app.sleeping = true;
       }
 
-      const speed = state.slowMo ? 0.35 : 1;
-      const liveSid = resolveActiveState(now);
-      const liveSpec = stateMap[liveSid] || stateMap.default;
-      const liveFrame = Math.floor((now / 1000) * liveSpec.fps * speed) % 4;
+      const speed = app.slowMo ? 0.35 : 1;
+      const feelSid = resolveFeelRole(now);
+      const feelSpec = stateMap[feelSid] || stateMap.default;
+      const feelFrame = Math.floor((now / 1000) * feelSpec.fps * speed) % 4;
 
-      if (state.inStage) {
-        const sc = state.scales[state.scaleIdx];
-        const rawHs = state.mascotId.startsWith("custom_") ? [state.customHx, state.customHy] : liveSpec.hotspot;
-        const hx = rawHs[0] * sc.mult;
-        const hy = rawHs[1] * sc.mult;
+      if (app.inStage) {
+        const mult = app.ptSize / 32;
+        const rawHs = app.mascotId.startsWith("custom_") ? [app.customHx, app.customHy] : feelSpec.hotspot;
+        const hx = rawHs[0] * mult;
+        const hy = rawHs[1] * mult;
 
-        state.vx *= 0.85;
-        const targetTilt = state.tilt ? Math.max(-14, Math.min(14, state.vx * 0.55)) : 0;
-        state.tiltDeg += (targetTilt - state.tiltDeg) * 0.25;
+        app.vx *= 0.85;
+        const targetTilt = app.tilt ? Math.max(-14, Math.min(14, app.vx * 0.55)) : 0;
+        app.tiltDeg += (targetTilt - app.tiltDeg) * 0.25;
 
-        const url = DATA.frames2x[state.mascotId][liveSid][liveFrame];
+        const url = DATA.frames2x[app.mascotId][feelSid][feelFrame];
         if (cursorSprite.getAttribute("src") !== url) cursorSprite.setAttribute("src", url);
         cursorSprite.style.transformOrigin = `${hx}px ${hy}px`;
-        cursorSprite.style.transform = `rotate(${state.tiltDeg.toFixed(2)}deg)`;
-        cursorActor.style.transform = `translate3d(${(state.mx - hx).toFixed(1)}px, ${(state.my - hy).toFixed(1)}px, 0)`;
+        cursorSprite.style.transform = `rotate(${app.tiltDeg.toFixed(2)}deg)`;
+        cursorActor.style.transform = `translate3d(${(app.mx - hx).toFixed(1)}px, ${(app.my - hy).toFixed(1)}px, 0)`;
         hotspotCross.style.left = `${hx}px`;
         hotspotCross.style.top = `${hy}px`;
 
-        document.getElementById("liveRoleReadout").textContent = `${liveSpec.name} · ${liveSpec.css}`;
-        document.getElementById("liveCoordReadout").textContent = `HS (${rawHs[0]}, ${rawHs[1]})`;
+        document.getElementById("liveFeelReadout").textContent = `${feelSpec.name} · ${feelSpec.css} · HS(${rawHs[0]},${rawHs[1]})`;
       }
 
       if (trailCanvas.width > 0) {
         trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
-        for (let i = state.particles.length - 1; i >= 0; i--) {
-          const p = state.particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.life -= 0.05;
-          if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+        for (let i = app.particles.length - 1; i >= 0; i--) {
+          const p = app.particles[i];
+          p.x += p.vx; p.y += p.vy; p.life -= 0.05;
+          if (p.life <= 0) { app.particles.splice(i, 1); continue; }
           trailCtx.globalAlpha = Math.max(0, p.life);
           trailCtx.fillStyle = p.color;
           trailCtx.fillRect(Math.round(p.x), Math.round(p.y), p.sz, p.sz);
@@ -2842,20 +2406,159 @@ cd PixCape && open ./PixCape.app
         trailCtx.globalAlpha = 1;
       }
 
-      const inspSpec = stateMap[state.inspectedStateId] || stateMap.default;
-      const inspFrame = state.loupePlaying ? Math.floor((now / 1000) * inspSpec.fps * speed) % 4 : state.manualFrame;
+      const inspSpec = stateMap[app.inspectedRole] || stateMap.default;
+      const inspFrame = app.playing ? Math.floor((now / 1000) * inspSpec.fps * speed) % 4 : app.manualFrame;
       drawLoupe(inspFrame);
-      if (state.loupePlaying) {
-        document.querySelectorAll("#frameRow .frame-cell").forEach((c, idx) => c.classList.toggle("active", idx === inspFrame));
+      if (app.playing) {
+        document.querySelectorAll("#filmstrip .film-cell").forEach((c, idx) => c.classList.toggle("active", idx === inspFrame));
       }
 
-      requestAnimationFrame(frameLoop);
+      // Throttled 12fps update for the 4x4 Live Specimen Matrix + Selected/Hovered Collectible Cards
+      if (app.playing && now - lastMatrixTick > 80) {
+        lastMatrixTick = now;
+        document.querySelectorAll("[data-matrix-img]").forEach(imgEl => {
+          const sid = imgEl.getAttribute("data-matrix-img");
+          const sp = stateMap[sid];
+          if (!sp) return;
+          const fi = Math.floor((now / 1000) * sp.fps * speed) % 4;
+          const targetSrc = DATA.frames2x[app.mascotId][sid][fi];
+          if (imgEl.getAttribute("src") !== targetSrc) imgEl.setAttribute("src", targetSrc);
+        });
+
+        // Animate selected & hovered collectible cards gently
+        [app.mascotId, app.hoveredCardId].forEach(cid => {
+          if (!cid || !DATA.frames2x[cid]) return;
+          const cardImg = document.querySelector(`[data-card-sprite="${cid}"]`);
+          if (cardImg) {
+            const role = cid === app.hoveredCardId ? "wait" : "default";
+            const fi = Math.floor((now / 1000) * 5 * speed) % 4;
+            const targetSrc = DATA.frames2x[cid][role][fi];
+            if (cardImg.getAttribute("src") !== targetSrc) cardImg.setAttribute("src", targetSrc);
+          }
+        });
+      }
+
+      requestAnimationFrame(tick);
     }
 
-    renderSeriesCounts();
-    selectMascot("clawd");
-    Bridge.getStatus().then(syncNativeRuntimeUI);
-    requestAnimationFrame(frameLoop);
+    // Dual-Channel Auto-Update Hydration & Controls (OTA Theme Hot-Sync + Binary Self-Update)
+    function applyOtaBundlePatch(patch) {
+      if (!patch || !patch.hasPatch || !patch.manifest) return;
+      const newFrames = patch.frames2x || {};
+      if (Array.isArray(patch.manifest.packs)) {
+        packs.length = 0;
+        patch.manifest.packs.forEach(p => packs.push(p));
+      }
+      if (Array.isArray(patch.manifest.mascots)) {
+        const customLocal = mascots.filter(m => m.pack === "custom_local");
+        const nextMascots = [];
+        patch.manifest.mascots.forEach(rm => {
+          if (newFrames[rm.id]) {
+            DATA.frames2x[rm.id] = newFrames[rm.id];
+          }
+          if (DATA.frames2x[rm.id]) {
+            nextMascots.push(rm);
+          }
+        });
+        mascots.length = 0;
+        customLocal.forEach(cm => mascots.push(cm));
+        nextMascots.forEach(nm => {
+          mascots.push(nm);
+          if (newFrames[nm.id] || !preloaded[nm.id]) preloadMascot(nm);
+        });
+      }
+      renderSeriesTabs();
+      selectMascot(mascots.some(m => m.id === app.mascotId) ? app.mascotId : mascots[0].id);
+    }
+
+    function syncUpdateButtonUI() {
+      const btn = document.getElementById("nativeUpdateBtn");
+      if (!btn) return;
+      if (app.checkingUpdate) {
+        btn.classList.remove("has-update");
+        btn.textContent = "检查中...";
+        return;
+      }
+      if (app.pendingAppUpdateUrl && app.pendingAppVersion) {
+        btn.classList.add("has-update");
+        btn.textContent = `升级 v${app.pendingAppVersion} 重启`;
+      } else if (app.pendingOtaCount > 0) {
+        btn.classList.add("has-update");
+        btn.textContent = `热同步 ${app.pendingOtaCount} 款主题`;
+      } else {
+        btn.classList.remove("has-update");
+        btn.textContent = "检查更新";
+      }
+    }
+
+    async function runUpdateCheck(silent = false) {
+      if (!app.nativeMode || app.checkingUpdate) return;
+      app.checkingUpdate = true;
+      syncUpdateButtonUI();
+      try {
+        const res = await Bridge.checkUpdates();
+        app.checkingUpdate = false;
+        if (!res || !res.ok) {
+          syncUpdateButtonUI();
+          if (!silent) toast((res && res.message) || "无法连接更新源，请检查网络");
+          return;
+        }
+        app.pendingAppUpdateUrl = res.appUpdateAvailable ? (res.appDownloadUrl || "") : "";
+        app.pendingAppVersion = res.appUpdateAvailable ? (res.latestVersion || "") : "";
+        app.pendingOtaCount = res.otaUpdateAvailable ? Number(res.otaChangedCount || 0) : 0;
+        syncUpdateButtonUI();
+
+        // Automatically hot-sync new or redrawn cloud cursor themes without bothering the user to reinstall!
+        if (app.pendingOtaCount > 0) {
+          if (!silent) toast(`发现 ${app.pendingOtaCount} 款云端主题更新，正在免重装热同步...`);
+          const syncRes = await Bridge.syncOtaThemes();
+          if (syncRes && syncRes.ok) {
+            if (syncRes.patch) applyOtaBundlePatch(syncRes.patch);
+            app.pendingOtaCount = 0;
+            syncUpdateButtonUI();
+            if (syncRes.updatedCount > 0) toast(syncRes.message || `已云端热同步 ${syncRes.updatedCount} 款主题`);
+          }
+          return;
+        }
+
+        if (app.pendingAppUpdateUrl) {
+          toast(`发现新版本 PixCape v${app.pendingAppVersion}，点击顶栏「升级 v${app.pendingAppVersion} 重启」即可自动完成升级`);
+        } else if (!silent) {
+          toast(`当前客户端 (v${app.appVersion}) 与全部 ${mascots.length} 款云端主题包均为最新`);
+        }
+      } catch (_) {
+        app.checkingUpdate = false;
+        syncUpdateButtonUI();
+      }
+    }
+
+    window.__triggerPixCapeUpdateCheck = () => runUpdateCheck(false);
+
+    document.getElementById("nativeUpdateBtn").addEventListener("click", async () => {
+      if (app.checkingUpdate) return;
+      if (app.pendingAppUpdateUrl && app.pendingAppVersion) {
+        const btn = document.getElementById("nativeUpdateBtn");
+        btn.textContent = "下载替换中...";
+        toast(`正在后台下载 PixCape v${app.pendingAppVersion} 并自动替换重启...`);
+        const res = await Bridge.installAppUpdate(app.pendingAppUpdateUrl);
+        if (res && res.message) toast(res.message);
+        if (!res || !res.ok) syncUpdateButtonUI();
+        return;
+      }
+      await runUpdateCheck(false);
+    });
+
+    renderSeriesTabs();
+    selectMascot("chiikawa");
+    Bridge.getStatus().then(async (st) => {
+      syncRuntimeUI(st);
+      if (st && st.nativeSupported) {
+        const otaPatch = await Bridge.getOtaPatch();
+        if (otaPatch && otaPatch.hasPatch) applyOtaBundlePatch(otaPatch);
+        setTimeout(() => runUpdateCheck(true), 1200);
+      }
+    });
+    requestAnimationFrame(tick);
   })();
   </script>
 </body>
@@ -2865,12 +2568,18 @@ cd PixCape && open ./PixCape.app
 
 def main():
     data_js = build_cursor_pack_data_js()
-    final_html = HTML_TEMPLATE.replace("__CURSOR_PACK_DATA__", data_js)
+    icon_img = Image.open(ROOT_DIR / "src-tauri" / "icons" / "32x32.png").convert("RGBA").resize((64, 64), Image.Resampling.NEAREST)
+    icon_data_url = png_to_data_url(icon_img)
+    final_html = (
+        HTML_TEMPLATE
+        .replace("__CURSOR_PACK_DATA__", data_js)
+        .replace("__APP_ICON_DATA_URL__", icon_data_url)
+    )
     (ROOT_DIR / "index.html").write_text(final_html, encoding="utf-8")
     ui_dist = ROOT_DIR / "ui-dist"
     ui_dist.mkdir(parents=True, exist_ok=True)
     (ui_dist / "index.html").write_text(final_html, encoding="utf-8")
-    print("Built redesigned PixCape Interactive Desktop Playground:", ROOT_DIR / "index.html", f"({len(final_html)//1024} KB)")
+    print("Built PixCape Pixel Collectible Gallery & Specimen Studio:", ROOT_DIR / "index.html", f"({len(final_html)//1024} KB)")
 
 
 if __name__ == "__main__":

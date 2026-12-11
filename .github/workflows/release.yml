@@ -16,9 +16,7 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
-            args: "--target aarch64-apple-darwin"
-          - platform: macos-latest
-            args: "--target x86_64-apple-darwin"
+            args: "--target universal-apple-darwin"
           - platform: ubuntu-22.04
             args: ""
           - platform: windows-latest
@@ -67,7 +65,34 @@ jobs:
           projectPath: "./src-tauri"
           tagName: v__VERSION__
           releaseName: "PixCape v__VERSION__"
-          releaseBody: "Cross-platform dynamic mouse cursor switcher & pixel workshop for macOS (.dmg), Windows (.msi / .exe), and Linux (.AppImage / .deb)."
+          releaseBody: |
+            Cross-platform dynamic mouse cursor switcher & pixel workshop.
+
+            | Platform | Download | Notes |
+            |---|---|---|
+            | **macOS** (Apple Silicon & Intel) | `PixCape___VERSION___universal.dmg` | Single universal installer for M1/M2/M3/M4 & Intel Macs |
+            | **Windows 10 / 11** | `PixCape___VERSION___x64-setup.exe` or `.msi` | Instant live cursor hot-reload via Registry + `SPI_SETCURSORS` |
+            | **Linux** (X11 & Wayland) | `.AppImage` / `.deb` / `.rpm` | Bundled 32px & 64px HiDPI native `Xcursor` themes |
+
+            > **macOS First Launch Note (Unsigned Open-Source Build)**:
+            > Because this open-source release is not Apple Developer notarized, macOS Gatekeeper may display *"PixCape is damaged and can't be opened"* after downloading via Chrome/Safari. Run once in Terminal after dragging `PixCape.app` into `/Applications`:
+            > ```bash
+            > xattr -cr /Applications/PixCape.app
+            > ```
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Upload macOS Universal In-App Self-Update Archive (.app.tar.gz)
+        if: matrix.platform == 'macos-latest'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APP_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos"
+          if [ -d "$APP_DIR/PixCape.app" ]; then
+            tar -czf PixCape_universal.app.tar.gz -C "$APP_DIR" PixCape.app
+            TAG_NAME="${GITHUB_REF_NAME}"
+            if [[ "$TAG_NAME" == v* ]]; then
+              gh release upload "$TAG_NAME" PixCape_universal.app.tar.gz --clobber
+            fi
+          fi

@@ -1,6 +1,6 @@
 {
   "name": "PixCape — Universal Cross-Platform Dynamic Cursor Platform",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "nativeGrid": [
     32,
     32
@@ -18,6 +18,13 @@
       "desc": "22 款知名 AI 官方吉祥物与 2026 最新极简品牌动态符号"
     },
     {
+      "id": "trendy_ip",
+      "name": "热门萌宠与潮玩包",
+      "en": "Trendy Cute & Pop IP Pack",
+      "status": "installed",
+      "desc": "20 款顶流萌宠与潮玩 IP：吉伊卡哇八小只全员、暹罗厘普四荤一素全员、水豚噜噜、赞萌露比、黄油小熊、小熊虫、月薪猫、线条小狗、拉布布"
+    },
+    {
       "id": "custom_local",
       "name": "我的自定义主题",
       "en": "My Custom Capes",
@@ -30,13 +37,6 @@
       "en": "Arcade & Gaming Pack",
       "status": "slot",
       "desc": "可扩展主题包槽位：像素掌机、RPG 道具与独立游戏角色指针"
-    },
-    {
-      "id": "anime_pop",
-      "name": "动漫与潮玩包",
-      "en": "Anime & Pop Pack",
-      "status": "slot",
-      "desc": "可扩展主题包槽位：热门番剧吉祥物、潮玩手办与日常萌宠指针"
     }
   ],
   "groups": [
@@ -64,6 +64,21 @@
       "id": "modern_vi",
       "title": "E · 国产与搜索极简品牌几何标",
       "en": "Minimalist Geometric Brand Marks"
+    },
+    {
+      "id": "chiikawa_family",
+      "title": "F · 吉伊卡哇家族 · 八小只全员",
+      "en": "Chiikawa Family · Complete 8-Character Cast"
+    },
+    {
+      "id": "lipu_family",
+      "title": "G · 暹罗厘普家族 · 四荤一素全员",
+      "en": "Siamese Lipu Family · Complete 5-Character Cast"
+    },
+    {
+      "id": "meme_pop",
+      "title": "H · 热门萌宠 · 打工人嘴替与潮玩顶流",
+      "en": "Viral Cute Pets, Office Memes & Designer Toys"
     }
   ],
   "mascots": [
@@ -92,7 +107,8 @@
         "横移蟹步循环",
         "双钳紧扣拖拽"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "d2ae0eefe6a5ba94"
     },
     {
       "id": "codex",
@@ -119,7 +135,8 @@
         "天线雷达脉冲",
         "装甲手背遮挡"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "e460f74f4d6cf6f7"
     },
     {
       "id": "molty",
@@ -146,7 +163,8 @@
         "蜕壳金光弹射",
         "龙虾双钳锁物"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "a172232cb19f0f75"
     },
     {
       "id": "copilot",
@@ -173,7 +191,8 @@
         "飞行手套抓握",
         "推镜低功耗休眠"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "23fd6a81adb73a2a"
     },
     {
       "id": "deepseek",
@@ -200,7 +219,8 @@
         "深海追尾潜泳",
         "双鳍合抱水珠"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "be7b171885dc9860"
     },
     {
       "id": "ollama",
@@ -227,7 +247,8 @@
         "拉伸长颈彩蛋",
         "揣手绵羊卷睡"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "360eccd8f9a0b8b4"
     },
     {
       "id": "huggy",
@@ -254,7 +275,8 @@
         "三球权重杂耍",
         "托腮甜睡气泡"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "4b8a25c29b9147d2"
     },
     {
       "id": "lechat",
@@ -281,7 +303,8 @@
         "扑抓激光红点",
         "方形猫吐司睡"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "d551132224963ec2"
     },
     {
       "id": "qwen_capy",
@@ -308,7 +331,8 @@
         "头顶叠橘子推理",
         "温泉顶橘打盹"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "4ea357c847c0b815"
     },
     {
       "id": "hailuo",
@@ -335,7 +359,8 @@
         "胶片棱镜星光",
         "缩壳听海安睡"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "40012d653dedbfec"
     },
     {
       "id": "glm",
@@ -362,7 +387,8 @@
         "AutoGLM 触控环",
         "Z.ai 闪电脉冲"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "ca51c16aac5e86ba"
     },
     {
       "id": "yuanbao",
@@ -389,7 +415,8 @@
         "不倒翁元宝摇摆",
         "元宝敛翼甜睡"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "4113d3f2f3aaca68"
     },
     {
       "id": "coze",
@@ -416,7 +443,8 @@
         "拼装工作流积木",
         "待机微光悬浮"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "c629ed10efdc8c84"
     },
     {
       "id": "doubao",
@@ -443,7 +471,8 @@
         "百变社群表情",
         "歪头气泡打盹"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "710ee106ae4b26b2"
     },
     {
       "id": "gemini",
@@ -470,7 +499,8 @@
         "顺时针光谱流转",
         "Nano Banana 彩蛋"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "138f74fada884b84"
     },
     {
       "id": "chatgpt",
@@ -497,7 +527,8 @@
         "蓝白水彩语音球",
         "极简圆点休眠"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "9d2e130f46fb4ed8"
     },
     {
       "id": "grok_build",
@@ -524,7 +555,8 @@
         "无五官极客纯形",
         "SpaceX 轨道光缝"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "ca3909271ab5b548"
     },
     {
       "id": "grok",
@@ -551,7 +583,8 @@
         "相对论光子掠行",
         "引力红移阻断"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "a1cbbc8f38753ef8"
     },
     {
       "id": "qwen_logo",
@@ -578,7 +611,8 @@
         "无五官几何纯形",
         "星环顺时针流转"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "556ce46b51c003c6"
     },
     {
       "id": "minimax",
@@ -605,7 +639,8 @@
         "五柱几何声波律动",
         "高频脉冲频谱"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "0e64780d95011632"
     },
     {
       "id": "kimi",
@@ -632,7 +667,8 @@
         "长文本行扫描",
         "静默呼吸休眠"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "2aa8b2d15c4b8399"
     },
     {
       "id": "perplexity",
@@ -659,7 +695,588 @@
         "引用信标脉冲",
         "收拢折页待机"
       ],
-      "pack": "ai_icons"
+      "pack": "ai_icons",
+      "sha256": "42c39c25f9374b69"
+    },
+    {
+      "id": "chiikawa",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Chiikawa",
+      "cn_name": "吉伊",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#F472B6",
+      "ui_light_accent": "#DB2777",
+      "palette": [
+        "#FFFFFF",
+        "#F48FB1",
+        "#F472B6",
+        "#38BDF8",
+        "#2B211E"
+      ],
+      "tagline": "1.4 头身顺滑圆糯米团比例吉伊，手持粉色宽叉 Y 字讨伐棒导向，悬停竖直双叉棒点按，点击挤眼飙泪花，繁忙卖力挥棒除草。",
+      "short_desc": "1.4 头身糯米团子吉伊 + 粉色 Y 字讨伐棒，悬停竖棒点按",
+      "traits": [
+        "粉色宽叉讨伐棒",
+        "1.4头身糯米团",
+        "挤眼泪花脉冲",
+        "卖力挥棒除草"
+      ],
+      "sha256": "78c8fda6cafc2379"
+    },
+    {
+      "id": "hachiware",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Hachiware",
+      "cn_name": "小八",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#6CA6D9",
+      "ui_light_accent": "#2563EB",
+      "palette": [
+        "#6CA6D9",
+        "#FFFFFF",
+        "#93C5FD",
+        "#F48FB1",
+        "#2B211E"
+      ],
+      "tagline": "头顶连通天蓝宽猫耳与圆拱八字分缝刘海小八，开口小粉舌猫笑，手持蓝色讨伐棒点按，悬停纯白粉垫猫爪轻拍，繁忙弹唱音符。",
+      "short_desc": "头顶连通蓝猫耳八字刘海小八，悬停白猫爪，繁忙音符弹唱",
+      "traits": [
+        "圆拱八字蓝刘海",
+        "蓝色宽叉讨伐棒",
+        "粉垫白猫爪悬停",
+        "音符弹唱循环"
+      ],
+      "sha256": "6f57815a95003538"
+    },
+    {
+      "id": "usagi",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Usagi",
+      "cn_name": "乌萨奇",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#EAB308",
+      "ui_light_accent": "#CA8A04",
+      "palette": [
+        "#FDF0C4",
+        "#F3C77E",
+        "#F48FB1",
+        "#FFFFFF",
+        "#2B211E"
+      ],
+      "tagline": "浅香草奶白 1.4 头身配窄距修长竖兔耳与酒窝坏笑乌萨奇，悬停竖橙黄圆头讨伐棍冒金星，繁忙高频狂飙转圈，休眠抱大海苔饭团。",
+      "short_desc": "浅香草奶白修长竖耳乌萨奇，悬停圆头讨伐棍，休眠抱大饭团",
+      "traits": [
+        "窄距修长竖兔耳",
+        "悬停圆头讨伐棍",
+        "高频狂飙转圈",
+        "抱大海苔饭团睡"
+      ],
+      "sha256": "449298e28f72202f"
+    },
+    {
+      "id": "momonga",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Momonga",
+      "cn_name": "飞鼠小桃",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#8FB2D9",
+      "ui_light_accent": "#4B76A8",
+      "palette": [
+        "#FFFFFF",
+        "#A8CBEB",
+        "#76A3CE",
+        "#FCA5B8",
+        "#231D1E"
+      ],
+      "tagline": "两眼间浅蓝毛斑、内蓝折线圆耳、双侧炸毛腮帮与双眼皮水汪汪大圆眼配背后蓬松锯齿大蓝尾，点击抬手装可爱讨夸，悬停举饱满粉水蜜桃。",
+      "short_desc": "眼间浅蓝毛斑与蓬松大蓝尾飞鼠小桃，抬手装可爱，悬停粉水蜜桃",
+      "traits": [
+        "两眼间浅蓝毛斑",
+        "双眼皮心机大眼",
+        "蓬松锯齿大蓝尾",
+        "悬停饱满水蜜桃"
+      ],
+      "sha256": "669de4494f2ea9fb"
+    },
+    {
+      "id": "kurimanju",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Kurimanju",
+      "cn_name": "栗子馒头",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#8A5A3B",
+      "ui_light_accent": "#6E4328",
+      "palette": [
+        "#7D5438",
+        "#F5E2BA",
+        "#F59E0B",
+        "#F497A9",
+        "#231D1E"
+      ],
+      "tagline": "深棕烤栗子圆弧顶盖配奶黄小圆脸与耳缝迷你小圆耳的硬汉前辈，悬停端起泡沫冰镇生啤杯，点击与繁忙挤眼发出「哈啊」舒爽感叹。",
+      "short_desc": "烤栗子深棕圆顶硬汉前辈，悬停端泡沫生啤杯，按下挤眼哈啊",
+      "traits": [
+        "烤栗子深棕圆顶",
+        "悬停泡沫生啤杯",
+        "挤眼微醺哈啊脸",
+        "沉稳硬汉小圆耳"
+      ],
+      "sha256": "df2f3b3388eeccef"
+    },
+    {
+      "id": "rakko",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Rakko",
+      "cn_name": "海獭勇者",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#C89B6E",
+      "ui_light_accent": "#94683E",
+      "palette": [
+        "#EFE0C4",
+        "#F8FAFC",
+        "#475569",
+        "#D97706",
+        "#FB7185"
+      ],
+      "tagline": "讨伐榜第一海獭师父，燕麦奶棕毛色配额头十字星疤、白色勇者披风与背后佩剑柄，悬停竖金色勇者圣剑，繁忙偷吃草莓奶油芭菲冒爱心。",
+      "short_desc": "额头十字疤披风海獭师父，悬停竖勇者圣剑，繁忙吃草莓芭菲",
+      "traits": [
+        "额头十字勇者疤",
+        "白披风背负佩剑",
+        "悬停金色勇者剑",
+        "反差萌草莓芭菲"
+      ],
+      "sha256": "feb4ab6453cbca52"
+    },
+    {
+      "id": "shisa",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Shisa",
+      "cn_name": "狮萨",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#D98245",
+      "ui_light_accent": "#B45E24",
+      "palette": [
+        "#F8E8B8",
+        "#D98245",
+        "#A85B28",
+        "#FDE047",
+        "#EF4444"
+      ],
+      "tagline": "冲绳风狮爷拉面学徒狮萨，奶黄圆脸两侧环绕橘棕卷曲鬃毛并配标志性粗浓橘棕大眉，悬停竹筷挑起「郎」字黄碗热拉面。",
+      "short_desc": "橘棕卷曲鬃毛与粗浓大眉风狮爷，悬停竹筷挑起郎拉面",
+      "traits": [
+        "橘棕卷曲狮鬃毛",
+        "粗浓上扬风狮眉",
+        "悬停竹筷挑拉面",
+        "元气礼貌打工魂"
+      ],
+      "sha256": "60070752b41a990a"
+    },
+    {
+      "id": "furuhonya",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "chiikawa_family",
+      "kind": "吉伊卡哇八小只",
+      "name": "Furuhonya",
+      "cn_name": "古本屋",
+      "product": "吉伊卡哇 (Chiikawa)",
+      "accent": "#F07D92",
+      "ui_light_accent": "#C94A63",
+      "palette": [
+        "#FBEAE7",
+        "#F07D92",
+        "#4ADE80",
+        "#F43F5E",
+        "#231D1E"
+      ],
+      "tagline": "温柔害羞的古书店店主小螃蟹，暖白粉团子脸头戴飞鼠送的珊瑚粉双钳螃蟹发箍，悬停展开夹红书签的翠绿《古本》书卷。",
+      "short_desc": "头戴珊瑚粉双钳螃蟹发箍的古本屋，悬停展开红书签古书卷",
+      "traits": [
+        "珊瑚粉双蟹钳箍",
+        "温柔暖粉糯米脸",
+        "悬停红书签古书",
+        "安静包容治愈笑"
+      ],
+      "sha256": "666274a63771c6f3"
+    },
+    {
+      "id": "lipu",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "lipu_family",
+      "kind": "暹罗厘普家族",
+      "name": "Siamese Lipu",
+      "cn_name": "暹罗厘普",
+      "product": "暹罗厘普家族",
+      "accent": "#F97316",
+      "ui_light_accent": "#C2410C",
+      "palette": [
+        "#EFE3D3",
+        "#463D38",
+        "#FF7A1A",
+        "#4ADE80",
+        "#FFFFFF"
+      ],
+      "tagline": "米白梯形猫头配高耸炭黑尖耳与中央挖煤黑脸硕大白眼珠斜眉暹罗猫厘普，悬停由黑眼圈胡萝卜张田中直立探头点按，繁忙双人蹦迪。",
+      "short_desc": "挖煤黑脸大白眼暹罗厘普 + 胡萝卜张田中悬停与同屏蹦迪",
+      "traits": [
+        "挖煤黑脸大白眼",
+        "悬停张田中探头",
+        "炭黑暹罗尖耳爪",
+        "双人高频震动舞"
+      ],
+      "sha256": "af09dfd5a27550ea"
+    },
+    {
+      "id": "duodong",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "lipu_family",
+      "kind": "暹罗厘普家族",
+      "name": "Beagle Duodong",
+      "cn_name": "比格多栋",
+      "product": "暹罗厘普家族",
+      "accent": "#D2965A",
+      "ui_light_accent": "#9C642E",
+      "palette": [
+        "#D2965A",
+        "#C7894E",
+        "#FFFFFF",
+        "#181512",
+        "#38BDF8"
+      ],
+      "tagline": "厘普家族邪恶坏小狗比格多栋，暖棕宽肩大垂耳配半圆白鼻梁、半圆下眶斜切上睑与右上斜瞥黑眼仁坏笑，悬停竖卡通大肉骨头。",
+      "short_desc": "宽肩大垂耳配右上斜瞥坏笑比格多栋，悬停竖卡通大肉骨头",
+      "traits": [
+        "右上斜瞥坏笑眼",
+        "宽肩暖棕大垂耳",
+        "悬停卡通肉骨头",
+        "比格甩耳狂飙"
+      ],
+      "sha256": "64baf4a37bf1bf7c"
+    },
+    {
+      "id": "xiuzhen",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "lipu_family",
+      "kind": "暹罗厘普家族",
+      "name": "Rabbit Xiuzhen",
+      "cn_name": "兔子秀珍",
+      "product": "暹罗厘普家族",
+      "accent": "#EC7399",
+      "ui_light_accent": "#C23B68",
+      "palette": [
+        "#F2B6C6",
+        "#EC7399",
+        "#FCE4EC",
+        "#F28526",
+        "#171315"
+      ],
+      "tagline": "外热内冷「粉切黑」粉色长耳兔秀珍，硕大纯黑双高光圆眼配外翘眼睫毛与鼓腮双圆吻部圈，胡萝卜尖导向，悬停举粉切黑尖刺爱心锤。",
+      "short_desc": "粉切黑大黑眼长睫毛鼓腮粉兔秀珍，悬停举尖刺爱心魔法锤",
+      "traits": [
+        "外翘睫毛大黑眼",
+        "双圆鼓腮兔子嘴",
+        "悬停粉切黑心锤",
+        "反差萌胡萝卜标"
+      ],
+      "sha256": "18081848c19b1a95"
+    },
+    {
+      "id": "tianzhong",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "lipu_family",
+      "kind": "暹罗厘普家族",
+      "name": "Zhang Tianzhong",
+      "cn_name": "胡萝卜张田中",
+      "product": "暹罗厘普家族",
+      "accent": "#EE7B30",
+      "ui_light_accent": "#C25514",
+      "palette": [
+        "#EE7B30",
+        "#76B833",
+        "#B85318",
+        "#E2E8F0",
+        "#181512"
+      ],
+      "tagline": "家族唯一素菜担当「厌世社畜胡萝卜」张田中独立出道，平顶三簇绿叶配纤细火柴棍黑手脚与黑眼圈死鱼眼，悬停端续命冰美式，休眠灵魂出窍。",
+      "short_desc": "火柴棍手脚厌世胡萝卜张田中，悬停续命冰美式，休眠灵魂出窍",
+      "traits": [
+        "纤细火柴棍手脚",
+        "黑眼圈厌世眯眼",
+        "悬停续命冰美式",
+        "躺平灵魂出窍睡"
+      ],
+      "sha256": "57bf8d1387325547"
+    },
+    {
+      "id": "xiaohe",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "lipu_family",
+      "kind": "暹罗厘普家族",
+      "name": "Pelican Xiaohe",
+      "cn_name": "鹈鹕小河",
+      "product": "暹罗厘普家族",
+      "accent": "#F5C76B",
+      "ui_light_accent": "#C28822",
+      "palette": [
+        "#FFFFFF",
+        "#F5C76B",
+        "#D99B38",
+        "#38BDF8",
+        "#F472B6"
+      ],
+      "tagline": "没有心眼子的快乐笨蛋大嘴鹈鹕小河，纯白鹅身配超长金黄大扁嘴与深喉囊，悬停追逐天蓝小鱼，点击与繁忙张开巨嘴把大粉心一口吞下。",
+      "short_desc": "超大金黄喉囊大嘴鹈鹕小河，悬停追小蓝鱼，按下巨嘴吞粉心",
+      "traits": [
+        "超大金黄鹈鹕嘴",
+        "巨嘴一口吞粉心",
+        "悬停追逐小蓝鱼",
+        "零内耗呆萌侧颜"
+      ],
+      "sha256": "51b378862f701b20"
+    },
+    {
+      "id": "lulu_capy",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "meme_pop",
+      "kind": "治愈萌宠 IP",
+      "name": "Capybara Lulu",
+      "cn_name": "水豚噜噜",
+      "product": "水豚噜噜",
+      "accent": "#F08C35",
+      "ui_light_accent": "#C25E14",
+      "palette": [
+        "#FAD355",
+        "#F08C35",
+        "#FF7A1A",
+        "#B87A44",
+        "#FFFFFF"
+      ],
+      "tagline": "明亮奶黄头身配头顶饱满蜜橘、宽大橙黄大吻部、单颗小白侧牙与棕色小短裤的水豚噜噜，悬停翠叶小蜜橘尖点按，繁忙泡温泉，休眠冒鼻涕泡。",
+      "short_desc": "奶黄头身顶蜜橘 + 宽大橙黄吻部与棕短裤，温泉鼻涕泡",
+      "traits": [
+        "头顶饱满小蜜橘",
+        "宽大橙黄大吻部",
+        "悬停翠叶小蜜橘",
+        "棕短裤泡温泉睡"
+      ],
+      "sha256": "775bdef0fedd1a15"
+    },
+    {
+      "id": "loopy",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "meme_pop",
+      "kind": "顶流女明星 IP",
+      "name": "Zanmang Loopy",
+      "cn_name": "赞萌露比",
+      "product": "Loopy",
+      "accent": "#EC4899",
+      "ui_light_accent": "#DB2777",
+      "palette": [
+        "#F4B2C4",
+        "#5C1E33",
+        "#FAD6E0",
+        "#FFFFFF",
+        "#F43F5E"
+      ],
+      "tagline": "柔雾浅粉饱满梨形下腮配头顶纤细单根呆毛、宽距极小豆豆眼、中央硕大深紫红椭圆鼻与单颗小白门牙，悬停挥舞女明星爱心仙女棒。",
+      "short_desc": "柔粉梨形腮配纤细呆毛、大紫红鼻与单颗白牙，挥爱心棒",
+      "traits": [
+        "纤细单根小呆毛",
+        "小豆眼配大紫鼻",
+        "单颗方形白门牙",
+        "悬停爱心仙女棒"
+      ],
+      "sha256": "f62d0f573a7b5442"
+    },
+    {
+      "id": "butterbear",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "meme_pop",
+      "kind": "烘焙甜心 IP",
+      "name": "Butterbear",
+      "cn_name": "黄油小熊",
+      "product": "Butterbear",
+      "accent": "#D99B52",
+      "ui_light_accent": "#B45309",
+      "palette": [
+        "#E5B170",
+        "#F2C991",
+        "#7CC6A6",
+        "#FFFFFF",
+        "#F472B6"
+      ],
+      "tagline": "一体式烘焙蜂蜜黄油金棕毛绒脸配圆亮高光深棕眼与白底薄荷绿咖啡店小围兜，悬停银质甜品叉挑金黄融化黄油块，繁忙跳起扭胯爱心舞。",
+      "short_desc": "蜂蜜黄油毛绒小熊配白底薄荷绿小围兜，悬停银叉挑黄油块",
+      "traits": [
+        "白底薄荷绿围兜",
+        "一体焦糖黄油绒",
+        "悬停甜品黄油叉",
+        "女团扭胯爱心舞"
+      ],
+      "sha256": "5cd9dc4dda5e5cd8"
+    },
+    {
+      "id": "bearisbug",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "meme_pop",
+      "kind": "打工人嘴替 IP",
+      "name": "BearisBug",
+      "cn_name": "小熊虫",
+      "product": "小熊虫 (BearisBug)",
+      "accent": "#E8874E",
+      "ui_light_accent": "#B85E2B",
+      "palette": [
+        "#F9E2A8",
+        "#E8874E",
+        "#ECA08A",
+        "#F48FB1",
+        "#1D1714"
+      ],
+      "tagline": "奶油鹅黄宽圆熊脸配双耳间低矮三尖橘棕小皇冠、圆豆眼椭圆黑熊鼻与肚皮柔棕小短爪，悬停举投降小粉旗，4 秒休眠秒速躺平。",
+      "short_desc": "奶油黄宽圆熊脸配低矮三尖小皇冠与黑熊鼻，悬停举粉旗，休眠秒躺",
+      "traits": [
+        "耳间三尖小皇冠",
+        "宽圆熊脸黑熊鼻",
+        "悬停投降小粉旗",
+        "秒速平铺躺平睡"
+      ],
+      "sha256": "af68debfba4b1829"
+    },
+    {
+      "id": "salary_cat",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "meme_pop",
+      "kind": "热门表情包 IP",
+      "name": "Salary Cat",
+      "cn_name": "月薪猫",
+      "product": "月薪喵",
+      "accent": "#3578E5",
+      "ui_light_accent": "#1D5BC6",
+      "palette": [
+        "#FFFFFF",
+        "#B6A18E",
+        "#3578E5",
+        "#593E31",
+        "#F5B895"
+      ],
+      "tagline": "粗可可棕描边、两侧灰褐炸毛三角腮帮配纯白倒 V 脸与标志性双竖条天蓝胶囊眼（| ω |），悬停竖金黄小鱼干，繁忙还原捏鼻扇风散味舞。",
+      "short_desc": "灰褐炸毛腮帮配双竖条天蓝胶囊眼，悬停小鱼干，繁忙捏鼻散味",
+      "traits": [
+        "双竖条天蓝胶囊眼",
+        "灰褐炸毛三角腮",
+        "悬停金黄小鱼干",
+        "出圈捏鼻散味舞"
+      ],
+      "sha256": "b6a083137c8fd054"
+    },
+    {
+      "id": "maltese_dog",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "meme_pop",
+      "kind": "情侣萌宠 IP",
+      "name": "Maltese & Golden",
+      "cn_name": "线条小狗",
+      "product": "线条小狗",
+      "accent": "#F59E0B",
+      "ui_light_accent": "#D97706",
+      "palette": [
+        "#FFFFFF",
+        "#DDB882",
+        "#E15353",
+        "#FDE047",
+        "#18181B"
+      ],
+      "tagline": "矮胖宽腮白团子身配头顶两角短圆外翘小狗软耳与极简笑脸，悬停递出五瓣小黄花，繁忙与休眠态红项圈小金毛同框贴贴。",
+      "short_desc": "矮胖宽腮短翘软耳线条小狗，悬停递小黄花，繁忙红圈金毛贴贴",
+      "traits": [
+        "矮胖宽腮白团子",
+        "短圆外翘小狗耳",
+        "悬停递五瓣黄花",
+        "红圈金毛双狗贴"
+      ],
+      "sha256": "7a6f95708397f453"
+    },
+    {
+      "id": "labubu",
+      "pack": "trendy_ip",
+      "pixelGrid": 64,
+      "series": "mascot",
+      "group": "meme_pop",
+      "kind": "潮玩顶流 IP",
+      "name": "Labubu",
+      "cn_name": "拉布布",
+      "product": "THE MONSTERS",
+      "accent": "#785642",
+      "ui_light_accent": "#5A3D2C",
+      "palette": [
+        "#785642",
+        "#FAD7BA",
+        "#FFFFFF",
+        "#D9483B",
+        "#261914"
+      ],
+      "tagline": "高耸分叉毛绒尖耳与深棕锯齿毛边头套紧裹横向宽桃粉脸，V 字眉下大竖椭圆眼配满口锯齿白牙坏笑，悬停伸出棕色毛绒精灵尖爪。",
+      "short_desc": "深棕锯齿毛边头套配满口锯齿白牙坏笑，悬停棕色毛绒精灵尖爪",
+      "traits": [
+        "高耸分叉精灵耳",
+        "锯齿毛边棕头套",
+        "满口锯齿白牙笑",
+        "悬停毛绒精灵爪"
+      ],
+      "sha256": "6a801b7a131d7974"
     }
   ],
   "states": [
@@ -869,5 +1486,6 @@
       "fps": 6,
       "desc": "135° 反对角拉伸标尺"
     }
-  ]
+  ],
+  "contentHash": "c920433343d9ad39"
 }
