@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PixCape",
+  "version": "2.0.0",
+  "identifier": "com.pixcape.desktop",
+  "build": {
+    "frontendDist": "../ui-dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "PixCape 披风指针 — 跨平台动态鼠标指针主题中心",
+        "width": 1340,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 640,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "resources": [
+      "../sprites/**/*",
+      "../dist/windows/**/*",
+      "../dist/linux/**/*"
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=PixCape Grok Build
+Comment=Grok Build (ex-Cursor) Animated Cursor Theme (等轴几何立方)
+Inherits=Adwaita,breeze_cursors,hicolor

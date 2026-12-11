@@ -1,0 +1,873 @@
+{
+  "name": "PixCape — Universal Cross-Platform Dynamic Cursor Platform",
+  "version": "2.0.0",
+  "nativeGrid": [
+    32,
+    32
+  ],
+  "retinaGrid": [
+    64,
+    64
+  ],
+  "packs": [
+    {
+      "id": "ai_icons",
+      "name": "AI & Agents 首发包",
+      "en": "AI & Agents Starter Pack",
+      "status": "installed",
+      "desc": "22 款知名 AI 官方吉祥物与 2026 最新极简品牌动态符号"
+    },
+    {
+      "id": "custom_local",
+      "name": "我的自定义披风",
+      "en": "My Custom Capes",
+      "status": "custom",
+      "desc": "本地导入透明 PNG 并自动生成双层反差描边与热点校准的自定义指针包"
+    },
+    {
+      "id": "arcade_game",
+      "name": "街机与游戏包",
+      "en": "Arcade & Gaming Pack",
+      "status": "slot",
+      "desc": "可扩展主题包槽位：像素掌机、RPG 道具与独立游戏角色指针"
+    },
+    {
+      "id": "anime_pop",
+      "name": "动漫与潮玩包",
+      "en": "Anime & Pop Pack",
+      "status": "slot",
+      "desc": "可扩展主题包槽位：热门番剧吉祥物、潮玩手办与日常萌宠指针"
+    }
+  ],
+  "groups": [
+    {
+      "id": "coding",
+      "title": "A · 编程与终端智能体吉祥物",
+      "en": "Coding & Terminal Agent Mascots"
+    },
+    {
+      "id": "opensource",
+      "title": "B · 全球开源模型官方吉祥物",
+      "en": "Global Open-Source Official Mascots"
+    },
+    {
+      "id": "domestic_ip",
+      "title": "C · 国产大模型萌宠与拟人 IP",
+      "en": "Domestic AI Mascots & Personas"
+    },
+    {
+      "id": "frontier_vi",
+      "title": "D · 国际旗舰 2026 极简品牌符号",
+      "en": "Global Frontier 2026 Brand Symbols"
+    },
+    {
+      "id": "modern_vi",
+      "title": "E · 国产与搜索极简品牌几何标",
+      "en": "Minimalist Geometric Brand Marks"
+    }
+  ],
+  "mascots": [
+    {
+      "id": "clawd",
+      "series": "mascot",
+      "group": "coding",
+      "kind": "官方吉祥物",
+      "name": "Clawd",
+      "cn_name": "终端像素蟹",
+      "product": "Claude Code",
+      "accent": "#DA7758",
+      "ui_light_accent": "#C25938",
+      "palette": [
+        "#DA7758",
+        "#F29B7E",
+        "#B35336",
+        "#12151C",
+        "#FBBF24"
+      ],
+      "tagline": "还原 Claude Code 经典 12×8 宽距黑眼与四足小碎步，蟹螯尖端承担精准点击与钳夹拖拽。",
+      "short_desc": "官方 12×8 宽距黑眼像素蟹，双螯点击夹持",
+      "traits": [
+        "蟹螯开合脉冲",
+        "Thinking 星火",
+        "横移蟹步循环",
+        "双钳紧扣拖拽"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "codex",
+      "series": "mascot",
+      "group": "coding",
+      "kind": "官方桌宠",
+      "name": "Codex Bot",
+      "cn_name": "CRT 终端机",
+      "product": "OpenAI Codex /pet",
+      "accent": "#2563EB",
+      "ui_light_accent": "#1D4ED8",
+      "palette": [
+        "#2563EB",
+        "#38BDF8",
+        "#0B1324",
+        "#4ADE80",
+        "#F43F5E"
+      ],
+      "tagline": "OpenAI 官方桌面宠物体系，内置 >_ 荧光提示符面罩，随点击与编译实时切换终端字符。",
+      "short_desc": "官方 /pet 像素终端机，编译代码瀑布刷屏",
+      "traits": [
+        ">_ 光标呼吸",
+        "代码瀑布刷屏",
+        "天线雷达脉冲",
+        "装甲手背遮挡"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "molty",
+      "series": "mascot",
+      "group": "coding",
+      "kind": "官方吉祥物",
+      "name": "Molty",
+      "cn_name": "太空小龙虾",
+      "product": "OpenClaw",
+      "accent": "#E11D48",
+      "ui_light_accent": "#BE123C",
+      "palette": [
+        "#E11D48",
+        "#FB7185",
+        "#9F1239",
+        "#FBBF24",
+        "#090B10"
+      ],
+      "tagline": "OpenClaw 标志性太空龙虾吉祥物，长须探路与分节虾尾弹射，等待态触发蜕壳金光。",
+      "short_desc": "官方绯红太空龙虾，双螯锁物与蜕壳金光",
+      "traits": [
+        "双长须微颤",
+        "巨螯剪击脉冲",
+        "蜕壳金光弹射",
+        "龙虾双钳锁物"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "copilot",
+      "series": "mascot",
+      "group": "coding",
+      "kind": "拟人形象",
+      "name": "Copilot Pilot",
+      "cn_name": "护目镜领航员",
+      "product": "GitHub Copilot",
+      "accent": "#7C3AED",
+      "ui_light_accent": "#6D28D9",
+      "palette": [
+        "#6E40C9",
+        "#2DD4BF",
+        "#0F172A",
+        "#A78BFA",
+        "#38BDF8"
+      ],
+      "tagline": "航空头盔配青色全息护目镜，准星态降下瞄准镜，等待态开启激光往返扫掠。",
+      "short_desc": "航空头盔配青色全息双镜，激光往返扫描",
+      "traits": [
+        "HUD 菱形准星",
+        "护目镜激光扫掠",
+        "飞行手套抓握",
+        "推镜低功耗休眠"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "deepseek",
+      "series": "mascot",
+      "group": "opensource",
+      "kind": "官方动物 IP",
+      "name": "DeepSeek Whale",
+      "cn_name": "深海小蓝鲸",
+      "product": "DeepSeek",
+      "accent": "#4D6BFE",
+      "ui_light_accent": "#2563EB",
+      "palette": [
+        "#4D6BFE",
+        "#7DD3FC",
+        "#2B44C7",
+        "#EEF4FF",
+        "#38BDF8"
+      ],
+      "tagline": "水滴导引尖端配合官方蓝鲸摆尾曲线，点击迸发气孔喷泉，等待态呈环状潜泳。",
+      "short_desc": "官方深海小蓝鲸，点击气孔喷泉与追尾潜泳",
+      "traits": [
+        "水滴破浪尖端",
+        "气孔喷泉反馈",
+        "深海追尾潜泳",
+        "双鳍合抱水珠"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "ollama",
+      "series": "mascot",
+      "group": "opensource",
+      "kind": "官方动物 IP",
+      "name": "Ollama",
+      "cn_name": "开源小羊驼",
+      "product": "Ollama Local",
+      "accent": "#34D399",
+      "ui_light_accent": "#059669",
+      "palette": [
+        "#FAFAFC",
+        "#CBD5E1",
+        "#18181B",
+        "#34D399",
+        "#FDA4AF"
+      ],
+      "tagline": "高反差纯白绒毛羊驼，垂直拉伸时脖子可弹性伸长，等待态连续吐出彩色 Token。",
+      "short_desc": "官方纯白绒毛羊驼，垂直拉伸触发长颈彩蛋",
+      "traits": [
+        "灵动单耳微颤",
+        "吐彩色 Token",
+        "拉伸长颈彩蛋",
+        "揣手绵羊卷睡"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "huggy",
+      "series": "mascot",
+      "group": "opensource",
+      "kind": "官方吉祥物",
+      "name": "Huggy",
+      "cn_name": "开源抱抱脸",
+      "product": "Hugging Face",
+      "accent": "#FFD21E",
+      "ui_light_accent": "#D97706",
+      "palette": [
+        "#FFD21E",
+        "#F59E0B",
+        "#FEF08A",
+        "#1C1917",
+        "#FB7185"
+      ],
+      "tagline": "围绕标志性双小手设计全套手势交互，严守手背朝上指节内卷遮挡解剖常识。",
+      "short_desc": "官方金色抱抱脸，严守手背指节内卷遮挡",
+      "traits": [
+        "解剖级指节遮挡",
+        "双臂敞开索抱",
+        "三球权重杂耍",
+        "托腮甜睡气泡"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "lechat",
+      "series": "mascot",
+      "group": "opensource",
+      "kind": "官方像素猫",
+      "name": "Le Chat",
+      "cn_name": "阶梯像素猫",
+      "product": "Mistral AI",
+      "accent": "#FF7000",
+      "ui_light_accent": "#EA580C",
+      "palette": [
+        "#FF7000",
+        "#FFB800",
+        "#E11D48",
+        "#FFF7ED",
+        "#18181B"
+      ],
+      "tagline": "忠于 Mistral 官方金橙红三色阶梯像素猫设计，肉垫猫爪点击，等待态扑抓激光点。",
+      "short_desc": "官方金橙红阶梯像素猫，摇尾扑抓激光红点",
+      "traits": [
+        "金橙红三色阶梯",
+        "肉垫猫爪轻拍",
+        "扑抓激光红点",
+        "方形猫吐司睡"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "qwen_capy",
+      "series": "mascot",
+      "group": "domestic_ip",
+      "kind": "官方社区水豚",
+      "name": "Qwen Capy",
+      "cn_name": "千问卡皮巴拉",
+      "product": "Alibaba Qwen (社区 IP)",
+      "accent": "#615CED",
+      "ui_light_accent": "#4F46E5",
+      "palette": [
+        "#B47B4E",
+        "#615CED",
+        "#D6A172",
+        "#FB923C",
+        "#784B2A"
+      ],
+      "tagline": "阿里通义千问开源社区标志性佛系水豚吉祥物，身着 #615CED 紫卫衣，推理与休眠头顶叠小橘子。",
+      "short_desc": "千问社区紫卫衣卡皮巴拉，休眠头顶小橘子",
+      "traits": [
+        "千问紫极客卫衣",
+        "佛系半眯眼神",
+        "头顶叠橘子推理",
+        "温泉顶橘打盹"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "hailuo",
+      "series": "mascot",
+      "group": "domestic_ip",
+      "kind": "视频子品牌 IP",
+      "name": "Hailuo Shell",
+      "cn_name": "幻彩小海螺",
+      "product": "海螺视频 (Hailuo AI)",
+      "accent": "#06B6D4",
+      "ui_light_accent": "#0E7490",
+      "palette": [
+        "#06B6D4",
+        "#3B82F6",
+        "#FB7185",
+        "#FDE047",
+        "#FFF1F2"
+      ],
+      "tagline": "独立拆分的垂直 AI 视频品牌「海螺视频」螺旋贝壳形象，点击与等待态折射海浪水珠与胶片星光。",
+      "short_desc": "海螺视频独立螺旋贝壳形象，折射影像星光",
+      "traits": [
+        "海洋蓝粉螺壳",
+        "螺尖精准导向",
+        "胶片棱镜星光",
+        "缩壳听海安睡"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "glm",
+      "series": "mascot",
+      "group": "domestic_ip",
+      "kind": "拟人带眼图标",
+      "name": "GLM / Z.ai",
+      "cn_name": "清言气泡眼",
+      "product": "智谱清言 / Z.ai",
+      "accent": "#3859FF",
+      "ui_light_accent": "#1D4ED8",
+      "palette": [
+        "#3859FF",
+        "#60A5FA",
+        "#1E3A8A",
+        "#FFFFFF",
+        "#38BDF8"
+      ],
+      "tagline": "提取智谱 #3859FF 品牌蓝对话气泡与多模态灵动白眼，等待态触发 AutoGLM 触控光圈与 Z 脉冲。",
+      "short_desc": "#3859FF 智谱蓝对话气泡，多模态灵动白眼",
+      "traits": [
+        "多模态灵动白眼",
+        "对话气泡微倾",
+        "AutoGLM 触控环",
+        "Z.ai 闪电脉冲"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "yuanbao",
+      "series": "mascot",
+      "group": "domestic_ip",
+      "kind": "官方带眼新标",
+      "name": "Yuanbao",
+      "cn_name": "绿白小元宝",
+      "product": "腾讯元宝",
+      "accent": "#00C268",
+      "ui_light_accent": "#059669",
+      "palette": [
+        "#00C268",
+        "#FFFFFF",
+        "#6EE7B7",
+        "#047857",
+        "#091E14"
+      ],
+      "tagline": "同步腾讯元宝焕新绿白配色与眨眼微笑双眸设计，等待态如不倒翁轻摇并舒展太极流光。",
+      "short_desc": "焕新绿白配色带眨眼双眸，不倒翁轻摇推理",
+      "traits": [
+        "绿白纯粹配色",
+        "灵动眨眼微笑",
+        "不倒翁元宝摇摆",
+        "元宝敛翼甜睡"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "coze",
+      "series": "mascot",
+      "group": "domestic_ip",
+      "kind": "官方机器人 IP",
+      "name": "Coze Bot",
+      "cn_name": "扣子幽灵机",
+      "product": "扣子 Coze",
+      "accent": "#4D53E8",
+      "ui_light_accent": "#4338CA",
+      "palette": [
+        "#4D53E8",
+        "#A855F7",
+        "#EC4899",
+        "#F8FAFC",
+        "#131629"
+      ],
+      "tagline": "还原扣子官方蓝紫粉渐变电脑幽灵小机器人，等待态自动拼装三色工作流积木节点。",
+      "short_desc": "官方蓝紫粉电脑幽灵 Bot，拼装工作流节点",
+      "traits": [
+        "悬浮幽灵机裙摆",
+        "蓝紫粉流光边",
+        "拼装工作流积木",
+        "待机微光悬浮"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "doubao",
+      "series": "mascot",
+      "group": "domestic_ip",
+      "kind": "国民拟人助手",
+      "name": "Doubao",
+      "cn_name": "软萌小豆包",
+      "product": "字节豆包",
+      "accent": "#1E37FC",
+      "ui_light_accent": "#1D4ED8",
+      "palette": [
+        "#1E37FC",
+        "#FFFBEB",
+        "#93C5FD",
+        "#FB7185",
+        "#172554"
+      ],
+      "tagline": "采用豆包官方 #1E37FC 高饱和活力蓝耳机帽配软萌白团子造型，等待态切换百变互动表情。",
+      "short_desc": "#1E37FC 活力蓝耳机豆包团，百变互动微表情",
+      "traits": [
+        "豆包蓝耳机帽",
+        "软萌弹性团子",
+        "百变社群表情",
+        "歪头气泡打盹"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "gemini",
+      "series": "symbol",
+      "group": "frontier_vi",
+      "kind": "2026 四色新标",
+      "name": "Gemini",
+      "cn_name": "四原色星芒",
+      "product": "Google Gemini",
+      "accent": "#4285F4",
+      "ui_light_accent": "#1D4ED8",
+      "palette": [
+        "#4285F4",
+        "#EA4335",
+        "#FBBC04",
+        "#34A853",
+        "#F8FAFC"
+      ],
+      "tagline": "同步 Google 最新蓝·红·黄·绿四原色无缝流光星芒（无官方动物吉祥物，休眠态藏 Nano Banana 彩蛋）。",
+      "short_desc": "Google 最新蓝红黄绿四色流光星芒 + 香蕉彩蛋",
+      "traits": [
+        "蓝红黄绿四色流光",
+        "柔化有机四芒曲率",
+        "顺时针光谱流转",
+        "Nano Banana 彩蛋"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "chatgpt",
+      "series": "symbol",
+      "group": "frontier_vi",
+      "kind": "2026 黑白重塑",
+      "name": "ChatGPT",
+      "cn_name": "黑白花结与语音球",
+      "product": "OpenAI ChatGPT",
+      "accent": "#64748B",
+      "ui_light_accent": "#1E293B",
+      "palette": [
+        "#0F0F0F",
+        "#FAFAFA",
+        "#38BDF8",
+        "#BAE6FD",
+        "#94A3B8"
+      ],
+      "tagline": "彻底摒弃早年绿底！采用 2025 重塑后 #0F0F0F 纯黑白单色 Blossom，等待态化为蓝白水彩语音球。",
+      "short_desc": "最新纯黑白单色花结，等待态化为蓝天语音球",
+      "traits": [
+        "告别旧版绿底",
+        "纯黑白宽心花结",
+        "蓝白水彩语音球",
+        "极简圆点休眠"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "grok_build",
+      "series": "symbol",
+      "group": "frontier_vi",
+      "kind": "2026.11 更名",
+      "name": "Grok Build",
+      "cn_name": "等轴几何立方",
+      "product": "Grok Build (ex-Cursor)",
+      "accent": "#94A3B8",
+      "ui_light_accent": "#334155",
+      "palette": [
+        "#111318",
+        "#F8FAFC",
+        "#94A3B8",
+        "#38BDF8",
+        "#475569"
+      ],
+      "tagline": "同步 2026.11.30 Cursor 更名 Grok Build 最新动态：延续黑白等轴折纸立方图标并融入并行轨道切层。",
+      "short_desc": "2026.11 原 Cursor 更名，黑白立方并行切层",
+      "traits": [
+        "延续黑白几何立方",
+        "@Build 并行切层",
+        "无五官极客纯形",
+        "SpaceX 轨道光缝"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "grok",
+      "series": "symbol",
+      "group": "frontier_vi",
+      "kind": "极简品牌符号",
+      "name": "Grok",
+      "cn_name": "黑洞斜切视界",
+      "product": "xAI Grok",
+      "accent": "#E2E8F0",
+      "ui_light_accent": "#334155",
+      "palette": [
+        "#0F1117",
+        "#F8FAFC",
+        "#94A3B8",
+        "#F59E0B",
+        "#38BDF8"
+      ],
+      "tagline": "纯粹黑曜奇点圆环配 45° 银白斜切吸积盘光刃（无虚构五官），等待态相对论光子沿环加速掠过。",
+      "short_desc": "纯粹黑曜奇点 + 45° 银白斜切吸积盘光子环",
+      "traits": [
+        "纯粹黑洞单色环",
+        "45° 吸积盘斜刃",
+        "相对论光子掠行",
+        "引力红移阻断"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "qwen_logo",
+      "series": "symbol",
+      "group": "modern_vi",
+      "kind": "官方正式主标",
+      "name": "Qwen Emblem",
+      "cn_name": "千问紫晶纹章",
+      "product": "通义千问 (官方主标)",
+      "accent": "#615CED",
+      "ui_light_accent": "#4F46E5",
+      "palette": [
+        "#615CED",
+        "#A78BFA",
+        "#3730A3",
+        "#EDE9FE",
+        "#1E1B4B"
+      ],
+      "tagline": "通义千问 App 与官网正式 #615CED 紫色六角交织几何主商标（无动物五官），多维星环呼吸流转。",
+      "short_desc": "通义千问 #615CED 六角交织正式几何主商标",
+      "traits": [
+        "六角交织莫比乌斯",
+        "#615CED 纯正千问紫",
+        "无五官几何纯形",
+        "星环顺时针流转"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "minimax",
+      "series": "symbol",
+      "group": "modern_vi",
+      "kind": "官方正式主标",
+      "name": "MiniMax Wave",
+      "cn_name": "霓虹律动声波",
+      "product": "MiniMax (通用主品牌)",
+      "accent": "#E73562",
+      "ui_light_accent": "#BE123C",
+      "palette": [
+        "#FF5530",
+        "#E73562",
+        "#7657FF",
+        "#F4F55C",
+        "#0F1117"
+      ],
+      "tagline": "遵循 MiniMax 统一更名后的现代抽象几何视觉（无海螺外壳），以橙红、品红、电光紫与荧光黄绿声波柱律动。",
+      "short_desc": "MiniMax 现代抽象霓虹四色几何声波主商标",
+      "traits": [
+        "告别海螺独立纯形",
+        "橙红品红紫黄霓虹",
+        "五柱几何声波律动",
+        "高频脉冲频谱"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "kimi",
+      "series": "symbol",
+      "group": "modern_vi",
+      "kind": "极简品牌符号",
+      "name": "Kimi",
+      "cn_name": "天青 K 积木",
+      "product": "Moonshot Kimi",
+      "accent": "#38BDF8",
+      "ui_light_accent": "#0284C7",
+      "palette": [
+        "#0F172A",
+        "#38BDF8",
+        "#F8FAFC",
+        "#1E293B",
+        "#7DD3FC"
+      ],
+      "tagline": "严格遵循 Kimi 极简品牌规范：无卡通五官，以纯粹 K 字几何积木配天青圆点长文本扫描动效。",
+      "short_desc": "纯粹 K 字几何积木 + 天青圆点长文本扫描",
+      "traits": [
+        "官方 K 字积木",
+        "天青圆点信标",
+        "长文本行扫描",
+        "静默呼吸休眠"
+      ],
+      "pack": "ai_icons"
+    },
+    {
+      "id": "perplexity",
+      "series": "symbol",
+      "group": "modern_vi",
+      "kind": "极简品牌符号",
+      "name": "Perplexity",
+      "cn_name": "青碧书页星盘",
+      "product": "Perplexity AI",
+      "accent": "#20B8CD",
+      "ui_light_accent": "#0E7490",
+      "palette": [
+        "#20B8CD",
+        "#99F6E4",
+        "#134E5E",
+        "#0F172A",
+        "#FBBF24"
+      ],
+      "tagline": "纯粹 #20B8CD 青碧八角立体折页星盘（无虚构五官），等待态书页扇面翻阅并闪烁引用角标。",
+      "short_desc": "#20B8CD 纯粹八角立体折页，翻页检索闪角标",
+      "traits": [
+        "纯粹几何折页",
+        "扇面翻页检索",
+        "引用信标脉冲",
+        "收拢折页待机"
+      ],
+      "pack": "ai_icons"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "css": "default",
+      "name": "常规指向",
+      "en": "Normal Select",
+      "hotspot": [
+        2,
+        2
+      ],
+      "fps": 4,
+      "desc": "尖端零漂移，副体微呼吸待机"
+    },
+    {
+      "id": "click",
+      "css": "active",
+      "name": "按下瞬态",
+      "en": "Click Impulse",
+      "hotspot": [
+        2,
+        2
+      ],
+      "fps": 12,
+      "desc": "蓄力下压 + 专属粒子迸发"
+    },
+    {
+      "id": "pointer",
+      "css": "pointer",
+      "name": "链接悬停",
+      "en": "Link Select",
+      "hotspot": [
+        7,
+        2
+      ],
+      "fps": 6,
+      "desc": "指尖/钳尖预激活轻敲"
+    },
+    {
+      "id": "help",
+      "css": "help",
+      "name": "帮助探询",
+      "en": "Help Select",
+      "hotspot": [
+        2,
+        2
+      ],
+      "fps": 5,
+      "desc": "微倾探询 + 浮动问号气泡"
+    },
+    {
+      "id": "text",
+      "css": "text",
+      "name": "文本工字",
+      "en": "Text I-Beam",
+      "hotspot": [
+        9,
+        16
+      ],
+      "fps": 4,
+      "desc": "横梁伴随，随输入状态响应"
+    },
+    {
+      "id": "progress",
+      "css": "progress",
+      "name": "后台思考",
+      "en": "Working in BG",
+      "hotspot": [
+        2,
+        2
+      ],
+      "fps": 7,
+      "desc": "保留点击 + 副件异步旋转"
+    },
+    {
+      "id": "wait",
+      "css": "wait",
+      "name": "全局繁忙",
+      "en": "Busy Loop",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 8,
+      "desc": "专属主循环，替代系统菊花"
+    },
+    {
+      "id": "crosshair",
+      "css": "crosshair",
+      "name": "精准准星",
+      "en": "Precision HUD",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 5,
+      "desc": "中心 1px 净空 + 侧翼伴随"
+    },
+    {
+      "id": "grab",
+      "css": "grab",
+      "name": "可抓悬停",
+      "en": "Open Grab",
+      "hotspot": [
+        15,
+        15
+      ],
+      "fps": 4,
+      "desc": "五指/双螯自然舒展待命"
+    },
+    {
+      "id": "grabbing",
+      "css": "grabbing",
+      "name": "紧握拖拽",
+      "en": "Closed Drag",
+      "hotspot": [
+        15,
+        15
+      ],
+      "fps": 6,
+      "desc": "四指内卷遮挡，发力拖拽"
+    },
+    {
+      "id": "move",
+      "css": "move",
+      "name": "四向平移",
+      "en": "4-Way Pan",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 5,
+      "desc": "核心坐镇 + 四向箭头呼吸"
+    },
+    {
+      "id": "ew_resize",
+      "css": "ew-resize",
+      "name": "水平拉伸",
+      "en": "Resize E-W",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 6,
+      "desc": "横向双向箭头弹性伸缩"
+    },
+    {
+      "id": "ns_resize",
+      "css": "ns-resize",
+      "name": "垂直拉伸",
+      "en": "Resize N-S",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 6,
+      "desc": "纵向拉伸，含羊驼长颈彩蛋"
+    },
+    {
+      "id": "nwse_resize",
+      "css": "nwse-resize",
+      "name": "对角缩放",
+      "en": "Resize Diag",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 6,
+      "desc": "45° 斜向双向标尺拉伸"
+    },
+    {
+      "id": "not_allowed",
+      "css": "not-allowed",
+      "name": "禁用阻断",
+      "en": "Forbidden",
+      "hotspot": [
+        15,
+        15
+      ],
+      "fps": 9,
+      "desc": "阻尼震动 + 高对比禁行环"
+    },
+    {
+      "id": "sleep",
+      "css": "idle-sleep",
+      "name": "静止休眠",
+      "en": "AFK Sleep",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 3,
+      "desc": "停驻超时待机，冒 Zzz 彩蛋"
+    }
+  ],
+  "extraOsStates": [
+    {
+      "id": "nesw_resize",
+      "css": "nesw-resize",
+      "name": "反对角缩放",
+      "en": "Resize NESW",
+      "hotspot": [
+        16,
+        16
+      ],
+      "fps": 6,
+      "desc": "135° 反对角拉伸标尺"
+    }
+  ]
+}
